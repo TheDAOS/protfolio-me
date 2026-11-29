@@ -1,0 +1,119 @@
+{
+  "baseCommit": "38aa279b1b2441e07df0d23a4d5c2dd816cd267a",
+  "content": {
+    "name": "Sanju",
+    "role": "Frontend Developer",
+    "greeting": "HEY THERE! I'M Sanju",
+    "intro": "Building fast, responsive web applications and high-performance mobile experiences for iOS and Android.",
+    "aboutGreeting": "Hey, I'm Sanju.",
+    "aboutBefore": "I'm a frontend developer at",
+    "company": "CoinSwitch",
+    "companyUrl": "https://coinswitch.co/",
+    "aboutAfter": ". I enjoy tinkering with computers, exploring new ideas, and building things along the way.",
+    "contactTitle": "Wanna Chat?",
+    "contactCopy": "I'm always open to talking about cool projects, weird tech, or the best place to find pizza.",
+    "email": "mailto:sanjusanthosh46@gmail.com",
+    "footer": "Built with chaos and coffee.",
+    "technologies": [
+      "Next.js",
+      "Swift",
+      "TypeScript",
+      "Flutter",
+      "Node.js",
+      "Kotlin",
+      "React Native"
+    ],
+    "socials": [
+      {
+        "label": "GitHub",
+        "handle": "@TheDAOS",
+        "href": "https://github.com/TheDAOS"
+      },
+      {
+        "label": "Mastodon",
+        "handle": "@thedaos@mastodon.social",
+        "href": "https://mastodon.social/@thedaos"
+      },
+      {
+        "label": "LinkedIn",
+        "handle": "sanju-santhosh-38b9431b2",
+        "href": "https://www.linkedin.com/in/sanju-santhosh-38b9431b2"
+      },
+      {
+        "label": "Email",
+        "handle": "sanjusanthosh46@gmail.com",
+        "href": "mailto:sanjusanthosh46@gmail.com"
+      }
+    ],
+    "projects": [
+      {
+        "title": "Aetherius",
+        "preview": "/projects/aetherius.png",
+        "previewAlt": "Aetherius split Markdown editor and preview displaying sample Field Notes.",
+        "status": "In progress",
+        "desc": "A Git-backed Markdown workspace with live preview, backlinks, graph navigation, and offline edits with conflict resolution.",
+        "tags": [
+          "React",
+          "TypeScript",
+          "PWA"
+        ],
+        "href": "https://github.com/TheDAOS/Aetherius"
+      },
+      {
+        "title": "Mara",
+        "preview": "/projects/mara-pipeline.svg",
+        "previewAlt": "Mara pipeline: German PDF, text extraction, terminology handling, local translation, validation checks, and PDF generation.",
+        "status": "Prototype",
+        "desc": "A German-to-English document translation pipeline combining PDF extraction, terminology handling, local translation models, and PDF generation.",
+        "tags": [
+          "Python",
+          "CTranslate2",
+          "Typst"
+        ],
+        "href": null
+      },
+      {
+        "title": "UP77",
+        "preview": "/projects/up77.png",
+        "previewAlt": "UP77 in-progress local build showing the player in a pixel-art forest level.",
+        "status": "In progress",
+        "desc": "A pixel-art platformer prototype exploring player animation, collision physics, variable-height jumping, and scrolling environments.",
+        "tags": [
+          "Lua",
+          "L\u00d6VE2D",
+          "bump.lua"
+        ],
+        "href": null
+      }
+    ]
+  },
+  "assets": {
+    "public/file.svg": "2b67812c325c199a02536cdbeea0c593a72f707d323b72ee3e08dbab06753bd4",
+    "public/globe.svg": "b614b9bf183925957661ac851498fe1d8029fd43a62fbfed86f9e2624a57e7cf",
+    "public/lottie/cat.json": "fd9cff7daa2bc48e4ded8276c467ae9766bfd0a53fb9433c4f8b3c5b8b6a58dd",
+    "public/next.svg": "55995dfad6ecb4945a1e856ddca03c5e16aa5bf13fd21b4df6a74ae79357bcfc",
+    "public/og-image.jpg": "843687645d31c46cfedfdc429e4358c4b9d34e949724e97536dc38248f998f88",
+    "public/projects/aetherius.png": "c2eba505141e8b376bf644c044083fab7917b0f3cfe501bb2107cc735beafed5",
+    "public/projects/mara-pipeline.svg": "0821da0b160bca8109f34bd2802b69ba0d251a200ddf6b608f3c60c496a72271",
+    "public/projects/up77.png": "0e6ee5e46d5b3499a0ed0205fe3cb39c950e84b3c632a49cd6ad8d576ab8b9af",
+    "public/vercel.svg": "f081337b2fee635b455b63275406a3e7f39d6a014e25ad90dab5a67e62a12ac4",
+    "public/window.svg": "644768c4aaeb4767bce293344eeb0c125fb804a94d801440424072202d85e3a1"
+  },
+  "seo": {
+    "app/robots.ts": "9049a10cfa4b74c41ea50f23152a54cbd43ec4a40bee308bdfb9cf3c46ec895d",
+    "app/sitemap.ts": "acbeae827d9d8fcfe441f3dcfe7e64efc92b31babebc45b40b1ed7865e4a809e"
+  },
+  "links": [
+    "#about",
+    "#contact",
+    "#projects",
+    "#top",
+    "https://coinswitch.co/",
+    "https://github.com/TheDAOS",
+    "https://github.com/TheDAOS/Aetherius",
+    "https://mastodon.social/@thedaos",
+    "https://www.linkedin.com/in/sanju-santhosh-38b9431b2",
+    "mailto:sanjusanthosh46@gmail.com"
+  ],
+  "resume": null
+}

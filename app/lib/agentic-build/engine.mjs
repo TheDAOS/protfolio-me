@@ -1,0 +1,110 @@
+import { buildAnimationConfig as config } from "./config.mjs";
+
+/**
+ * One observer per mounted page. Content is never inserted by this engine.
+ * @param {Window & typeof globalThis} win
+ * @param {Document} root
+ * @param {(status: {ready: boolean, complete: number, total: number, active: string}) => void} onStatus
+ */
+export function setupBuildEngine(win, root, onStatus) {
+  const sections = [...root.querySelectorAll("[data-build-section]")];
+  const motion = win.matchMedia("(prefers-reduced-motion: reduce)");
+  const timers = new Map();
+  let observer;
+  let lastY = win.scrollY;
+  let lastTime = win.performance.now();
+  let fastUntil = -1;
+  let stopped = false;
+  const report = () => {
+    const complete = sections.filter(
+      (el) => el.dataset.buildState === "hydrated",
+    ).length;
+    const active = sections.find(
+      (el) => el.dataset.buildState === "assembling",
+    );
+    onStatus({
+      ready: complete === sections.length,
+      complete,
+      total: sections.length,
+      active: active?.dataset.buildSection ?? "",
+    });
+  };
+  const hydrate = (el) => {
+    if (!sections.includes(el)) return;
+    win.clearTimeout(timers.get(el));
+    timers.delete(el);
+    el.dataset.buildState = "hydrated";
+    const overlay = el.querySelector("[data-build-overlay]");
+    if (overlay) overlay.dataset.active = "false";
+    observer?.unobserve(el);
+    report();
+  };
+  const start = (el) => {
+    if (stopped || el.dataset.buildState === "hydrated" || timers.has(el))
+      return;
+    if (motion.matches || win.performance.now() <= fastUntil)
+      return hydrate(el);
+    el.dataset.buildState = "assembling";
+    timers.set(
+      el,
+      win.setTimeout(() => hydrate(el), config.totalMs),
+    );
+    report();
+  };
+  const onScroll = () => {
+    const now = win.performance.now();
+    const velocity =
+      Math.abs(win.scrollY - lastY) / Math.max(1, now - lastTime);
+    lastY = win.scrollY;
+    lastTime = now;
+    if (velocity >= config.fastScrollPxPerMs) {
+      fastUntil = now + config.velocityWindowMs;
+      for (const el of timers.keys()) hydrate(el);
+    }
+  };
+  const onFocus = (event) => {
+    const el = event.target?.closest?.("[data-build-section]");
+    if (el) hydrate(el);
+  };
+  const onMotion = () => {
+    if (motion.matches) {
+      root.documentElement.dataset.buildMotion = "off";
+      sections.forEach(hydrate);
+    }
+  };
+  const failOpen = root.documentElement.dataset.buildMotion !== "on";
+  root.documentElement.dataset.buildOwned = "true";
+  if (
+    !motion.matches &&
+    !failOpen &&
+    typeof win.IntersectionObserver === "function"
+  ) {
+    observer = new win.IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) start(entry.target);
+        });
+      },
+      { rootMargin: config.rootMargin, threshold: 0 },
+    );
+    sections.forEach((el) => {
+      observer.observe(el);
+      if ("buildImmediate" in el.dataset) start(el);
+    });
+  } else {
+    sections.forEach(hydrate);
+  }
+  win.addEventListener("scroll", onScroll, { passive: true });
+  root.addEventListener("focusin", onFocus);
+  motion.addEventListener("change", onMotion);
+  report();
+  return () => {
+    stopped = true;
+    observer?.disconnect();
+    for (const timer of timers.values()) win.clearTimeout(timer);
+    timers.clear();
+    win.removeEventListener("scroll", onScroll);
+    root.removeEventListener("focusin", onFocus);
+    motion.removeEventListener("change", onMotion);
+  };
+}

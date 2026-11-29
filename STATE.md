@@ -1,22 +1,22 @@
 # protfolio-me — Current state
 
-Personal portfolio for Sanju, built with Next.js 16 App Router, React 19, TypeScript and Tailwind CSS 4. The site is a single animated, neo-brutalist page; the selected projects are Aetherius and UP77 (in progress), and Mara (prototype). Repository: `TheDAOS/protfolio-me`.
+Sanju's portfolio: Next.js 16 App Router, React 19, TypeScript and Tailwind 4. Repository: `TheDAOS/protfolio-me`.
 
-Working branch: `pe-2`, locally fast-forwarded to `main` on 2026-11-10. Respect branch protection; use the required review workflow.
+## Current branch and scope
 
-## Current behavior
-- Hero, animated cat, scroll-driven technology strip, project cards, About section, contact/social links and footer all live in `app/page.tsx`.
-- `app/layout.tsx` supplies metadata, Geist fonts and existing Vercel Analytics/Speed Insights. `app/robots.ts` and `app/sitemap.ts` refer to `https://sanju.fyi`.
-- Navigation anchors and contact links have destinations; the hero's MY WORK and RESUME buttons have no action. Aetherius links to its public source; Mara and UP77 are labeled as private repositories.
-- SEO metadata uses Sanju as the professional identity and Frontend Developer as the role, with a canonical homepage URL and ProfilePage/Person structured data. Project descriptions reflect reviewed implementation without claiming completed products.
-- The sitemap omits an artificial build-time modification date.
+`feat/agentic-build-ui`, created from fetched default branch `origin/main` at `38aa279` on 2026-11-29. The requested redesign replaces the bright neo-brutalist styling with a dark editorial interface assembled on scroll. Work is local; no push or deployment is authorized.
 
-## Baseline and follow-up
-- The desktop technology-strip fallback has deterministic tests (`node --test tests/tech-strip-fallback.test.mjs`). Other verification includes ESLint, TypeScript, and `scripts/smoke.sh` (local HTTP check). Production builds use `next/font/google`, which may require network access.
-- The technology strip uses native scroll-driven animation with a desktop fallback for browsers without scroll timelines and respects reduced-motion preferences; other existing animations do not explicitly account for them. Review accessibility and responsive behavior as features are changed.
-- Governance/context packs were retrofitted from Yggdrasil on 2026-11-10; generated graph is local and disposable.
-- On 2026-11-10, dependencies were upgraded and `npm audit` reported zero vulnerabilities after a clean install. A targeted minimatch 11 override patches a development-only transitive dependency; remove it when upstream supports a patched version. ESLint 9 remains because Next lint plugins do not yet support 10; TypeScript remains on 5 because typescript-eslint requires <6.1. Lottie remains on 2 because version 3 changes its API. Reassess compatibility and advisories during future upgrades.
+## Behavior
 
-- Project cards include real Aetherius/UP77 captures and a Mara pipeline diagram, with static previews. Capture provenance is in `docs/PROJECT_VISUALS.md`.
+- Five sections use a shared 600ms blueprint → assembling → hydrated engine with one IntersectionObserver, immediate hero, 55ms card stagger, fast-scroll bypass, focus reveal, reduced-motion support and failure-safe readable HTML.
+- Native project status filters have View Transition crossfades and a 160ms frame flash, with a no-API fallback. The optional status HUD is hidden on mobile; no ghost reticle or chat UI is present.
+- Aetherius and UP77 retain In progress status; Mara remains a Prototype. Aetherius alone links to its public repository. Original descriptions, stacks and image framing/content are retained.
+- The Lottie cat and scroll-driven technology strip remain animated, with reduced-motion support. All original assets and SEO/structured data are preserved, along with Vercel Analytics/Speed Insights.
+- MY WORK links to #projects. The old résumé button had no destination or file; Request résumé now composes an email request to the existing contact address.
+- Content baseline: `docs/audits/agentic-build-content.md` and `tests/fixtures/portfolio-baseline.json`. Architecture, tuning, verification and limitations: `docs/AGENTIC_BUILD.md`.
 
-- Project cards retain their original hover scale/rotation and press animation. A stretched native GitHub link makes cards with a public repository clickable and keyboard accessible. Cards without a GitHub link do nothing when clicked; images never open separately.
+## Verification tooling
+
+`npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `./scripts/smoke.sh`, `./scripts/lint-architecture.sh`, and `npm run test:browser` against a running production server. Browser tests use installed Chrome at 375/768/1440px and cover layout shifts, motion, navigation, filters, image/routes/content/SEO, and progressive enhancement. Screenshot/results artifacts default to `/tmp/portfolio-agentic-qa/`.
+
+Google build-time fonts can require network access. Existing Vercel telemetry runs through the hosting integration. LinkedIn rejects automated URL checks (HTTP 999); the original address is unchanged. No email was sent. Dependency installation reported zero npm vulnerabilities.

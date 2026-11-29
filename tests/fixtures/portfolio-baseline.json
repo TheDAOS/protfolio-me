@@ -80,7 +80,7 @@
         "desc": "A pixel-art platformer prototype exploring player animation, collision physics, variable-height jumping, and scrolling environments.",
         "tags": [
           "Lua",
-          "L\u00d6VE2D",
+          "LÖVE2D",
           "bump.lua"
         ],
         "href": null
@@ -115,5 +115,70 @@
     "https://www.linkedin.com/in/sanju-santhosh-38b9431b2",
     "mailto:sanjusanthosh46@gmail.com"
   ],
-  "resume": null
+  "resume": null,
+  "metadata": {
+    "profile": {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "@id": "https://sanju.fyi/#profile",
+      "url": "https://sanju.fyi/",
+      "name": "Sanju | Frontend Developer",
+      "description": "Sanju is a frontend developer at CoinSwitch, building fast, responsive web applications with React, Next.js, and TypeScript.",
+      "mainEntity": {
+        "@type": "Person",
+        "@id": "https://sanju.fyi/#sanju",
+        "name": "Sanju",
+        "url": "https://sanju.fyi/",
+        "jobTitle": "Frontend Developer",
+        "worksFor": {
+          "@type": "Organization",
+          "name": "CoinSwitch",
+          "url": "https://coinswitch.co/"
+        },
+        "sameAs": [
+          "https://github.com/TheDAOS",
+          "https://mastodon.social/@thedaos",
+          "https://www.linkedin.com/in/sanju-santhosh-38b9431b2"
+        ]
+      }
+    },
+    "metadata": {
+      "metadataBase": "https://sanju.fyi/",
+      "title": "Sanju | Frontend Developer",
+      "description": "Sanju is a frontend developer at CoinSwitch, building fast, responsive web applications with React, Next.js, and TypeScript.",
+      "alternates": {
+        "canonical": "https://sanju.fyi/"
+      },
+      "authors": [
+        {
+          "name": "Sanju"
+        }
+      ],
+      "creator": "Sanju",
+      "openGraph": {
+        "title": "Sanju | Frontend Developer",
+        "description": "Sanju is a frontend developer at CoinSwitch, building fast, responsive web applications with React, Next.js, and TypeScript.",
+        "url": "https://sanju.fyi/",
+        "siteName": "Sanju Portfolio",
+        "locale": "en_US",
+        "type": "website",
+        "images": [
+          {
+            "url": "/og-image.jpg",
+            "width": 1200,
+            "height": 675,
+            "alt": "Sanju | Frontend Developer"
+          }
+        ]
+      },
+      "twitter": {
+        "card": "summary_large_image",
+        "title": "Sanju | Frontend Developer",
+        "description": "Sanju is a frontend developer at CoinSwitch, building fast, responsive web applications with React, Next.js, and TypeScript.",
+        "images": [
+          "/og-image.jpg"
+        ]
+      }
+    }
+  }
 }

@@ -1,0 +1,52 @@
+[
+  {
+    "width": 375,
+    "cls": 0,
+    "observers": 1,
+    "heroReadableAfterFcpMs": 670,
+    "filters": "native, rapid switching and fallback passed",
+    "content": "all original links and projects preserved"
+  },
+  {
+    "width": 768,
+    "cls": 0,
+    "observers": 1,
+    "heroReadableAfterFcpMs": 655,
+    "filters": "native, rapid switching and fallback passed",
+    "content": "all original links and projects preserved"
+  },
+  {
+    "width": 1440,
+    "cls": 0,
+    "observers": 1,
+    "heroReadableAfterFcpMs": 656,
+    "filters": "native, rapid switching and fallback passed",
+    "content": "all original links and projects preserved"
+  },
+  {
+    "mode": "reduced-motion",
+    "readable": true
+  },
+  {
+    "mode": "live-reduced-motion",
+    "readable": true
+  },
+  {
+    "mode": "no-js",
+    "readable": true
+  },
+  {
+    "mode": "no-observer",
+    "readable": true
+  },
+  {
+    "mode": "failed-client",
+    "readable": true
+  },
+  {
+    "fastScroll": "snapped within 80ms; no replay"
+  },
+  {
+    "routes": "all routes and every original public asset returned 200"
+  }
+]

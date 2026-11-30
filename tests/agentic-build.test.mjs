@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 import { setupBuildEngine } from "../app/lib/agentic-build/engine.mjs";
 import { buildAnimationConfig as config } from "../app/lib/agentic-build/config.mjs";
 
-function fixture({ reduced = false, observer = true, failOpen = false } = {}) {
+function fixture({
+  reduced = false,
+  observer = true,
+  failOpen = false,
+  stalled = false,
+} = {}) {
   let clock = 0;
   const timers = new Map(),
     listeners = new Map(),
@@ -69,6 +74,11 @@ function fixture({ reduced = false, observer = true, failOpen = false } = {}) {
   };
   const statuses = [];
   const stop = setupBuildEngine(win, root, (status) => statuses.push(status));
+  // Native observation always delivers an initial batch, even off-screen.
+  if (observeCallback && !stalled)
+    observeCallback(
+      sections.map((target) => ({ target, isIntersecting: false })),
+    );
   return {
     sections,
     win,
@@ -103,7 +113,7 @@ function fixture({ reduced = false, observer = true, failOpen = false } = {}) {
   };
 }
 
-test("one observer, immediate hero, 600ms settle, no replay and complete cleanup", () => {
+test("one observer, immediate hero, extended settle, no replay and complete cleanup", () => {
   const f = fixture();
   assert.equal(f.observers, 1);
   assert.equal(f.options.rootMargin, "0px 0px -12% 0px");
@@ -172,11 +182,29 @@ test("keyboard focus reveals a blueprint before interacting", () => {
 });
 
 test("a stalled observer fails open without polling or a second observer", () => {
-  const f = fixture();
+  const f = fixture({ stalled: true });
   f.tick(config.failOpenMs);
   assert.ok(f.sections.every((el) => el.dataset.buildState === "hydrated"));
   assert.equal(f.disconnected, true);
   assert.equal(f.observers, 1);
   f.stop();
   assert.equal(f.timers.size, 0);
+});
+
+test("extended assembly remains active through content and resolve stages", () => {
+  const f = fixture();
+  f.enter(1);
+  f.tick(config.resolveAtMs);
+  assert.equal(f.sections[1].dataset.buildState, "assembling");
+  f.tick(config.totalMs - config.resolveAtMs - 1);
+  assert.equal(f.sections[1].dataset.buildState, "assembling");
+  f.tick(1);
+  assert.equal(f.sections[1].dataset.buildState, "hydrated");
+  assert.ok(
+    config.contentDelayMs +
+      config.contentMs +
+      config.maxStaggerItems * config.staggerMs <
+      config.totalMs,
+  );
+  f.stop();
 });

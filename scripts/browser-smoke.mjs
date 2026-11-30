@@ -61,7 +61,10 @@ async function createPage(options = {}) {
           const style = getComputedStyle(el);
           return (
             style.opacity === "1" &&
-            (style.clipPath === "none" || !/[1-9]/.test(style.clipPath))
+            (style.clipPath === "none" ||
+              (
+                style.clipPath.replace(/-\s+/g, "-").match(/-?\d*\.?\d+/g) ?? []
+              ).every((value) => Number(value) <= 0))
           );
         })
       )
@@ -245,7 +248,11 @@ try {
     );
     assert.equal(qa.cls, 0, `${width}: CLS ${JSON.stringify(qa.shifts)}`);
     assert.ok(
-      qa.heroReadableAt - qa.fcp <= 700,
+      qa.heroReadableAt - qa.fcp <=
+        config.contentDelayMs +
+          config.contentMs +
+          config.maxStaggerItems * config.staggerMs +
+          150,
       `Hero readability ${qa.heroReadableAt - qa.fcp}ms`,
     );
     assert.deepEqual(errors, []);

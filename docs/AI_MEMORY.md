@@ -10,3 +10,5 @@
 - 2026-11-30: User rejected the initial agentic visual direction and requested a complete rebuild using TasteSkill, Awesome Design MD, Web Interface Guidelines and Playwright CLI. Four chapters now use Chivo, signal red/black and a white project stage. The cat moved to About and gained a pause button. Project status filters were replaced by keyboard-accessible project tabs with URL state. HUD moved inline in the header. See `docs/REBUILD_PLAN.md` for explicit user-brief precedence over generic skill rules and the rebuild verification report for actual outcomes.
 
 - Palette correction: the user explicitly dislikes the green direction and requested neo red/black. Use the signal-red/neutral-black TasteSkill brand tokens; do not revert to the original green deal.
+
+- User requested substantially longer, full-page agentic assembly rather than quick hydration. Section construction now lasts 2600ms, with staged wireframes, a scan, stepped progress and 280ms group stagger. This explicitly replaces the earlier 600ms/sub-700ms pacing; retain immediate fast-scroll/focus/reduced-motion bypasses and quick project switching.

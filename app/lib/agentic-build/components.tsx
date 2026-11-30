@@ -38,11 +38,20 @@ export function BuildSection({
         <i className="frame-line frame-right" />
         <span className="build-tag">
           {label}
-          <span className="build-phase" />
+          <span className="build-phase">
+            <span className="build-stage build-stage-frame">/ draw frame</span>
+            <span className="build-stage build-stage-content">
+              / place content
+            </span>
+            <span className="build-stage build-stage-resolve">
+              / settle frame
+            </span>
+          </span>
         </span>
         <i className="build-scan" />
         <i className="wire-block wire-one" />
         <i className="wire-block wire-two" />
+        <i className="build-progress" />
       </div>
     </section>
   );

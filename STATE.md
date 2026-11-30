@@ -8,7 +8,7 @@ Sanju's portfolio: Next.js 16 App Router, React 19, TypeScript and Tailwind 4. R
 
 ## Behavior
 
-- One 600ms assembly engine, one IntersectionObserver, immediate hero, 55ms stagger, fast-scroll bypass, focus reveal, reduced motion and failure-safe content.
+- One 2600ms assembly engine, one IntersectionObserver, immediate hero, 280ms stagger, fast-scroll bypass, focus reveal, reduced motion and failure-safe content.
 - Three project tabs share fixed geometry and use View Transitions, a 160ms frame flash, fallback animation, keyboard navigation, URL state and rapid-switch protection. All original project data and images are retained.
 - About contains the original animated cat with Pause/Play. The original technology strip and its Firefox fallback remain. Reduced motion stops both.
 - Status is inline in the header and hidden on mobile. No ghost reticle or fake chat.

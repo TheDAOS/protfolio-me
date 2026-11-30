@@ -153,7 +153,7 @@ function ProjectStage() {
         ?.animate(
           [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }],
           {
-            duration: config.frameMs + config.detailMs,
+            duration: config.interactionFrameMs + config.detailMs,
             easing: "cubic-bezier(.2,.8,.2,1)",
           },
         );

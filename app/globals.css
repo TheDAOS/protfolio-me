@@ -254,6 +254,7 @@ main:focus-visible {
   padding: 12px 0 32px;
 }
 h1.hero-name {
+  --build-clip-end: inset(-0.2em -0.05em -0.3em -0.05em);
   font-size: clamp(140px, 23vw, 330px);
   line-height: 0.86;
   font-weight: 400;
@@ -806,16 +807,72 @@ html[data-build-motion="on"]
 .build-tag {
   position: absolute;
   left: 12px;
-  top: 12px;
+  top: 0;
+  display: flex;
+  gap: 8px;
   font:
-    13px var(--font-chivo-mono),
+    11px/16px var(--font-chivo-mono),
     monospace;
 }
+/* The labels describe the actual visual phases, without inserting layout. */
+.build-phase {
+  display: grid;
+}
 .build-phase::after {
-  content: " / blueprint";
+  content: "/ blueprint";
+  grid-area: 1 / 1;
+}
+.build-stage {
+  grid-area: 1 / 1;
+  opacity: 0;
 }
 [data-build-state="assembling"] .build-phase::after {
-  content: " / assembling";
+  content: none;
+}
+[data-build-state="assembling"] .build-stage-frame {
+  animation: build-stage-visible var(--build-frame) linear;
+}
+[data-build-state="assembling"] .build-stage-content {
+  animation: build-stage-visible
+    calc(var(--build-resolve-at) - var(--build-frame)) linear var(--build-frame);
+}
+[data-build-state="assembling"] .build-stage-resolve {
+  animation: build-stage-visible
+    calc(var(--build-total) - var(--build-resolve-at)) linear
+    var(--build-resolve-at);
+}
+@keyframes build-stage-visible {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+.build-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+[data-build-state="assembling"] .build-progress {
+  animation: draw-x var(--build-total) steps(12, end) both;
+}
+[data-build-state="assembling"] .wire-block {
+  animation: wire-draw var(--build-frame) ease-out both var(--build-frame);
+}
+[data-build-state="assembling"] .wire-two {
+  animation-delay: calc(var(--build-frame) + var(--build-stagger));
+}
+@keyframes wire-draw {
+  from {
+    clip-path: inset(0 100% 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 .wire-block {
   position: absolute;
@@ -856,7 +913,10 @@ html[data-build-motion="on"] [data-build-state="assembling"] .build-content {
   );
 }
 html[data-build-motion="on"] [data-build-state="assembling"] .build-media {
-  animation: media-resolve var(--build-scan) ease-out both var(--build-frame);
+  animation: media-resolve var(--build-content) ease-out both
+    calc(
+      var(--build-content-delay) + var(--build-index, 0) * var(--build-stagger)
+    );
 }
 html[data-build-motion="on"] [data-build-state="assembling"] > .build-overlay {
   animation: overlay-out var(--build-overlay-fade) linear
@@ -871,7 +931,7 @@ html[data-build-motion="on"] [data-build-state="assembling"] > .build-overlay {
   animation: draw-y var(--build-frame) ease-out both;
 }
 [data-build-state="assembling"] .build-scan {
-  animation: scan var(--build-scan) ease-out both;
+  animation: scan var(--build-scan) ease-out both var(--build-frame);
 }
 @keyframes build-resolve {
   from {
@@ -880,7 +940,7 @@ html[data-build-motion="on"] [data-build-state="assembling"] > .build-overlay {
   }
   to {
     opacity: 1;
-    clip-path: inset(0);
+    clip-path: var(--build-clip-end, inset(0));
   }
 }
 @keyframes media-resolve {
@@ -1449,7 +1509,7 @@ button {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Tight, capped staggering; every item settles before the section's 600ms end. */
+/* Tight, capped staggering; content settles by 2000ms; the frame recedes at 2600ms. */
 .hero-name,
 .project-tabs,
 .about-copy,

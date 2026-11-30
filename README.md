@@ -39,7 +39,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Agentic portfolio rebuild
 
-The four chapters share a native 600ms assembly engine. Original content lives in `app/portfolio-data.mjs`; timing and the header status toggle live in `app/lib/agentic-build/config.mjs`.
+The four chapters share a native 2600ms assembly engine. Original content lives in `app/portfolio-data.mjs`; timing and the header status toggle live in `app/lib/agentic-build/config.mjs`.
 
 - [Architecture and tuning](docs/AGENTIC_BUILD.md)
 - [Design decisions](docs/REBUILD_PLAN.md)

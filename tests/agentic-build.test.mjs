@@ -208,3 +208,13 @@ test("extended assembly remains active through content and resolve stages", () =
   );
   f.stop();
 });
+
+test("Finish animation cancels active work and reveals all remaining sections", () => {
+  const f = fixture();
+  f.enter(1);
+  f.listeners.get("build:finish")();
+  assert.ok(f.sections.every((el) => el.dataset.buildState === "hydrated"));
+  assert.equal(f.timers.size, 0);
+  f.stop();
+  assert.equal(f.listeners.size, 0);
+});

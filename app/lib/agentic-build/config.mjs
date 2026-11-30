@@ -1,6 +1,6 @@
 /** All assembly pacing in milliseconds; velocity in CSS pixels / millisecond. */
 export const buildAnimationConfig = Object.freeze({
-  totalMs: 3600,
+  totalMs: 8000,
   frameMs: 460,
   scanMs: 1500,
   contentDelayMs: 520,
@@ -8,7 +8,7 @@ export const buildAnimationConfig = Object.freeze({
   staggerMs: 220,
   maxStaggerItems: 3,
   overlayFadeMs: 500,
-  resolveAtMs: 2600,
+  resolveAtMs: 6800,
   interactionFrameMs: 120,
   reframeMs: 160,
   detailMs: 150,
@@ -20,13 +20,16 @@ export const buildAnimationConfig = Object.freeze({
   hud: true,
   parallelCursors: true,
   cursorStartMs: 100,
-  cursorStaggerMs: 160,
-  cursorTravelMs: 480,
-  cursorWorkMs: 720,
-  cursorExitMs: 480,
-  cursorTapMs: 360,
+  cursorStaggerMs: 140,
+  cursorTravelMs: 260,
+  cursorWorkMs: 1400,
+  cursorExitMs: 400,
+  cursorDrawMs: 700,
+  cursorResetMs: 200,
+  cursorVerifyMs: 400,
+  cursorDoneMs: 600,
   cursorSamples: 32,
-  interactionBuildMs: 900,
+  interactionBuildMs: 1600,
 });
 
 export const buildCssVariables = Object.fromEntries(

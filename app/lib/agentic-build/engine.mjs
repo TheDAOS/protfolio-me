@@ -75,6 +75,11 @@ export function setupBuildEngine(win, root, onStatus) {
     const el = event.target?.closest?.("[data-build-section]");
     if (el) hydrate(el);
   };
+  const finishAll = () => {
+    win.clearTimeout(observerHealthTimer);
+    root.documentElement.dataset.buildMotion = "off";
+    sections.forEach(hydrate);
+  };
   const onMotion = () => {
     if (motion.matches) {
       win.clearTimeout(observerHealthTimer);
@@ -112,6 +117,7 @@ export function setupBuildEngine(win, root, onStatus) {
   }
   win.addEventListener("scroll", onScroll, { passive: true });
   win.addEventListener("resize", onResize);
+  win.addEventListener("build:finish", finishAll);
   root.addEventListener("focusin", onFocus);
   motion.addEventListener("change", onMotion);
   report();
@@ -124,6 +130,7 @@ export function setupBuildEngine(win, root, onStatus) {
     timers.clear();
     win.removeEventListener("scroll", onScroll);
     win.removeEventListener("resize", onResize);
+    win.removeEventListener("build:finish", finishAll);
     root.removeEventListener("focusin", onFocus);
     motion.removeEventListener("change", onMotion);
   };

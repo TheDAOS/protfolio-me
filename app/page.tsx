@@ -46,6 +46,7 @@ function Technologies() {
     <div
       className="toolkit build-content"
       data-build-role="layout"
+      data-build-label="toolkit"
       id="toolkit"
     >
       <span className="toolkit-label">Working with</span>
@@ -90,6 +91,7 @@ function ProjectPreview({
     <a
       className={`${className} m-zoom`}
       data-build-role="media"
+      data-build-label="preview"
       href={project.href}
       {...external}
       aria-label={`View ${project.title} repository (opens in a new tab)`}
@@ -97,7 +99,11 @@ function ProjectPreview({
       {preview}
     </a>
   ) : (
-    <div className={className} data-build-role="media">
+    <div
+      className={className}
+      data-build-role="media"
+      data-build-label="preview"
+    >
       {preview}
     </div>
   );
@@ -197,7 +203,11 @@ function ProjectStage() {
   };
   return (
     <>
-      <div className="work-heading build-content" data-build-role="layout">
+      <div
+        className="work-heading build-content"
+        data-build-role="layout"
+        data-build-label="heading"
+      >
         <h2>
           Selected work<span className="heading-dot">.</span>
         </h2>
@@ -246,7 +256,11 @@ function ProjectStage() {
             className={`work-panel ${active === index ? "is-active" : ""}`}
           >
             <ProjectPreview project={project} />
-            <div className="project-copy" data-build-role="type">
+            <div
+              className="project-copy"
+              data-build-role="type"
+              data-build-label="project copy"
+            >
               <div className="project-meta">
                 <span>0{index + 1} / 03</span>
                 <span>{project.status}</span>
@@ -356,6 +370,13 @@ export default function Home() {
           )}
         </div>
       </header>
+      <button
+        className="finish-build"
+        type="button"
+        onClick={() => window.dispatchEvent(new Event("build:finish"))}
+      >
+        Finish animation <span aria-hidden="true">↗</span>
+      </button>
       <main id="main-content" tabIndex={-1}>
         <BuildSection
           id="top"
@@ -368,7 +389,11 @@ export default function Home() {
             <span>{data.greeting}</span>
           </div>
           <div className="name-stage">
-            <h1 className="hero-name build-content" data-build-role="type">
+            <h1
+              className="hero-name build-content"
+              data-build-role="type"
+              data-build-label="name"
+            >
               Sanju<span className="name-period">.</span>
               <span className="sr-only"> — Frontend developer</span>
             </h1>
@@ -377,22 +402,28 @@ export default function Home() {
             </span>
           </div>
           <div className="hero-bottom build-content">
-            <div className="hero-role" data-build-role="layout">
-              <p>
+            <div className="hero-role">
+              <p data-build-role="layout" data-build-label="role">
                 Frontend
                 <br />
                 developer.
               </p>
-              <span data-build-role="type">
+              <span data-build-role="type" data-build-label="company">
                 Currently at{" "}
                 <a className="link" href={data.companyUrl} {...external}>
                   {data.company}
                 </a>
               </span>
             </div>
-            <div className="hero-intro" data-build-role="controls">
-              <p>{data.intro}</p>
-              <div className="btn-row">
+            <div className="hero-intro">
+              <p data-build-role="controls" data-build-label="intro">
+                {data.intro}
+              </p>
+              <div
+                className="btn-row"
+                data-build-role="controls"
+                data-build-label="actions"
+              >
                 <a className="btn btn--primary" href="#projects">
                   View projects <span aria-hidden="true">+</span>
                 </a>
@@ -416,12 +447,20 @@ export default function Home() {
           <ProjectStage />
         </BuildSection>
         <BuildSection id="about" label="03 // about" className="about-section">
-          <div className="about-heading build-content" data-build-role="layout">
+          <div
+            className="about-heading build-content"
+            data-build-role="layout"
+            data-build-label="heading"
+          >
             <SectionIndex number="03" label="About me" />
             <h2>{data.aboutGreeting}</h2>
           </div>
           <div className="about-grid">
-            <div className="about-copy build-content" data-build-role="type">
+            <div
+              className="about-copy build-content"
+              data-build-role="type"
+              data-build-label="bio"
+            >
               <p className="about-role">
                 {data.aboutBefore}{" "}
                 <a className="link" href={data.companyUrl} {...external}>
@@ -434,7 +473,11 @@ export default function Home() {
                 Sanju /
               </span>
             </div>
-            <div className="about-art build-content" data-build-role="media">
+            <div
+              className="about-art build-content"
+              data-build-role="media"
+              data-build-label="companion"
+            >
               <Companion />
             </div>
           </div>
@@ -445,7 +488,11 @@ export default function Home() {
           className="contact-section"
         >
           <SectionIndex number="04" label="Contact" />
-          <div className="contact-heading build-content" data-build-role="type">
+          <div
+            className="contact-heading build-content"
+            data-build-role="type"
+            data-build-label="heading"
+          >
             <h2>{data.contactTitle}</h2>
             <a
               className="contact-plus"

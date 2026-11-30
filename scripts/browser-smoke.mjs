@@ -54,7 +54,11 @@ async function createPage(options = {}) {
       }
     };
     const track = () => {
-      const hero = [...document.querySelectorAll("#top .build-content")];
+      const hero = [
+        ...document.querySelectorAll(
+          "#top .build-content, #top [data-build-role]",
+        ),
+      ];
       if (
         hero.length &&
         hero.every((el) => {
@@ -249,9 +253,11 @@ try {
     assert.equal(qa.cls, 0, `${width}: CLS ${JSON.stringify(qa.shifts)}`);
     assert.ok(
       qa.heroReadableAt - qa.fcp <=
-        config.contentDelayMs +
-          config.contentMs +
-          config.maxStaggerItems * config.staggerMs +
+        (width >= 1024
+          ? config.totalMs
+          : config.contentDelayMs +
+            config.contentMs +
+            config.maxStaggerItems * config.staggerMs) +
           150,
       `Hero readability ${qa.heroReadableAt - qa.fcp}ms`,
     );

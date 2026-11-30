@@ -1,5 +1,6 @@
 /** Production-browser checks for simultaneous workers, cancellation and live cadence. */
 import { chromium } from "playwright";
+import { buildAnimationConfig as config } from "../app/lib/agentic-build/config.mjs";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -30,7 +31,7 @@ try {
       .getAttribute("aria-hidden"),
     "true",
   );
-  await page.waitForTimeout(3650);
+  await page.waitForTimeout(config.totalMs + 100);
   assert.equal(await page.locator(".build-cursor").count(), 0);
   const cadence = await page.evaluate(() => {
     const a = window.__cadence.slice(5).sort((a, b) => a - b);
@@ -73,9 +74,70 @@ try {
     () => document.querySelectorAll("#projects .build-cursor").length === 3,
   );
   await page.getByRole("tab", { name: /UP77/ }).click();
-  await page.waitForTimeout(1400);
+  await page.waitForTimeout(config.interactionBuildMs + 400);
+  assert.equal(await page.locator("#projects .build-cursor").count(), 0);
+  // Freeze the browser timeline at known instants and compare the actual DOM mask
+  // with the cursor tip. This catches decorative movement disconnected from content.
+  await page.goto(url);
+  await page.waitForFunction(
+    () => document.querySelectorAll("#top .build-cursor").length === 3,
+  );
+  const alignment = await page.evaluate(() => {
+    const animations = document
+      .getAnimations()
+      .filter((a) => a.timeline === document.timeline);
+    animations.forEach((a) => {
+      a.pause();
+      a.currentTime = 2200;
+    });
+    const target = document.querySelector(".hero-name");
+    const cursor = document.querySelector('[data-worker="type.02"]');
+    const rect = target.getBoundingClientRect();
+    const origin = document.querySelector("#top").getBoundingClientRect();
+    const remaining =
+      Number(getComputedStyle(target).clipPath.match(/([\d.]+)%/)[1]) / 100;
+    const x = new DOMMatrix(getComputedStyle(cursor).transform).m41 + origin.x;
+    const revealError = Math.abs(x - (rect.x + rect.width * (1 - remaining)));
+    const hiddenActions = getComputedStyle(
+      document.querySelector(".btn-row"),
+    ).clipPath.includes("100%");
+    animations.forEach((a) => {
+      a.currentTime = 1000;
+    });
+    const frame = [...document.querySelectorAll(".agent-target")].find(
+      (el) => Math.abs(parseFloat(el.style.top) - (rect.y - origin.y)) < 1,
+    );
+    const clipped = getComputedStyle(frame)
+      .clipPath.match(/([\d.]+)%/g)
+      .map((v) => parseFloat(v) / 100);
+    const position = new DOMMatrix(getComputedStyle(cursor).transform);
+    return {
+      revealError,
+      frameError: Math.hypot(
+        position.m41 - (rect.x - origin.x + rect.width * (1 - clipped[0])),
+        position.m42 - (rect.y - origin.y + rect.height * (1 - clipped[1])),
+      ),
+      hiddenActions,
+    };
+  });
+  assert.ok(alignment.revealError < 1, JSON.stringify(alignment));
+  assert.ok(alignment.frameError < 1, JSON.stringify(alignment));
+  assert.equal(
+    alignment.hiddenActions,
+    true,
+    "Second-round actions must wait for their worker",
+  );
+  await page.getByRole("button", { name: "Finish animation" }).click();
   assert.equal(await page.locator(".build-cursor").count(), 0);
+  assert.ok(
+    await page
+      .locator("[data-build-section]")
+      .evaluateAll((nodes) =>
+        nodes.every((el) => el.dataset.buildState === "hydrated"),
+      ),
+  );
   const result = {
+    alignment,
     cadence,
     checks:
       "desktop concurrency, completion cleanup, live reduced motion, resize, tablet exclusion, fast scroll and rapid tab cleanup passed",

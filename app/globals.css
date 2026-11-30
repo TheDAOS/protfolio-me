@@ -1686,3 +1686,95 @@ a.project-image:is(:hover, :focus-visible)::after {
     display: none !important;
   }
 }
+
+/* Desktop tasks own the actual reveal. Ancestor masks cannot reveal it early. */
+html[data-build-motion="on"] [data-build-driven="true"] .build-content,
+html[data-build-motion="on"] [data-build-driven="true"] .build-media {
+  animation: none;
+  opacity: 1;
+  clip-path: none;
+}
+[data-build-driven="true"] .build-scan,
+[data-build-driven="true"] .wire-block {
+  display: none;
+}
+.cursor-label {
+  display: grid;
+  gap: 4px;
+  min-width: 140px;
+}
+.cursor-label b {
+  font: inherit;
+  opacity: 0.65;
+}
+.cursor-action {
+  display: grid;
+}
+.cursor-action > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+.build-cursor {
+  z-index: 3;
+}
+.agent-reveal-edge {
+  position: absolute;
+  width: 1px;
+  background: currentColor;
+  opacity: 0;
+}
+.agent-reveal-edge::before,
+.agent-reveal-edge::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+}
+.agent-reveal-edge::before {
+  top: 0;
+}
+.agent-reveal-edge::after {
+  bottom: 0;
+}
+.agent-complete {
+  position: absolute;
+  font:
+    11px/1.4 var(--font-chivo-mono),
+    monospace;
+  opacity: 0;
+  background: var(--bg);
+  padding: 3px 5px;
+}
+.finish-build {
+  position: fixed;
+  right: 24px;
+  bottom: 20px;
+  z-index: 30;
+  display: none;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--p-accent);
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    12px/1.4 var(--font-chivo-mono),
+    monospace;
+  cursor: pointer;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-build-motion="on"][data-build-owned="true"]:has(
+      [data-build-state="assembling"]
+    )
+    .finish-build {
+    display: block;
+  }
+}
+
+.hero-role > span {
+  display: inline-block;
+}
+.cursor-label {
+  top: -56px;
+}

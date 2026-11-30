@@ -1,3 +1,4 @@
+import { startParallelBuild, stopParallelBuild } from "./parallel-build.mjs";
 import { buildAnimationConfig as config } from "./config.mjs";
 
 /**
@@ -32,6 +33,7 @@ export function setupBuildEngine(win, root, onStatus) {
   };
   const hydrate = (el) => {
     if (!sections.includes(el)) return;
+    stopParallelBuild(el);
     win.clearTimeout(timers.get(el));
     timers.delete(el);
     el.dataset.buildState = "hydrated";
@@ -46,6 +48,7 @@ export function setupBuildEngine(win, root, onStatus) {
     if (motion.matches || win.performance.now() <= fastUntil)
       return hydrate(el);
     el.dataset.buildState = "assembling";
+    startParallelBuild(win, el);
     timers.set(
       el,
       win.setTimeout(() => hydrate(el), config.totalMs),
@@ -60,8 +63,13 @@ export function setupBuildEngine(win, root, onStatus) {
     lastTime = now;
     if (velocity >= config.fastScrollPxPerMs) {
       fastUntil = now + config.velocityWindowMs;
+      sections.forEach(stopParallelBuild);
       for (const el of timers.keys()) hydrate(el);
     }
+  };
+  const onResize = () => {
+    sections.forEach(stopParallelBuild);
+    for (const el of timers.keys()) hydrate(el);
   };
   const onFocus = (event) => {
     const el = event.target?.closest?.("[data-build-section]");
@@ -103,16 +111,19 @@ export function setupBuildEngine(win, root, onStatus) {
     sections.forEach(hydrate);
   }
   win.addEventListener("scroll", onScroll, { passive: true });
+  win.addEventListener("resize", onResize);
   root.addEventListener("focusin", onFocus);
   motion.addEventListener("change", onMotion);
   report();
   return () => {
     stopped = true;
     observer?.disconnect();
+    sections.forEach(stopParallelBuild);
     win.clearTimeout(observerHealthTimer);
     for (const timer of timers.values()) win.clearTimeout(timer);
     timers.clear();
     win.removeEventListener("scroll", onScroll);
+    win.removeEventListener("resize", onResize);
     root.removeEventListener("focusin", onFocus);
     motion.removeEventListener("change", onMotion);
   };

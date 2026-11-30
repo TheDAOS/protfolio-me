@@ -858,7 +858,8 @@ html[data-build-motion="on"]
   transform-origin: left;
 }
 [data-build-state="assembling"] .build-progress {
-  animation: draw-x var(--build-total) steps(12, end) both;
+  animation: draw-x calc(var(--build-total) - var(--build-overlay-fade)) linear
+    both;
 }
 [data-build-state="assembling"] .wire-block {
   animation: wire-draw var(--build-frame) ease-out both var(--build-frame);
@@ -907,7 +908,8 @@ html[data-build-motion="on"] [data-build-state="blueprint"] .build-content {
   clip-path: inset(0 100% 0 0);
 }
 html[data-build-motion="on"] [data-build-state="assembling"] .build-content {
-  animation: build-resolve var(--build-content) steps(3, end) both;
+  animation: build-resolve var(--build-content)
+    cubic-bezier(0.22, 0.68, 0.18, 1) both;
   animation-delay: calc(
     var(--build-content-delay) + var(--build-index, 0) * var(--build-stagger)
   );
@@ -1509,7 +1511,7 @@ button {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Tight, capped staggering; content settles by 2000ms; the frame recedes at 2600ms. */
+/* Tight, capped staggering; content resolves continuously; parallel cursors complete the frame. */
 .hero-name,
 .project-tabs,
 .about-copy,
@@ -1595,4 +1597,92 @@ a.project-image:is(:hover, :focus-visible)::after {
 
 .contact-heading h2 {
   color: var(--p-accent);
+}
+
+/* Three compositor-driven workers, attached to real element bounds. */
+.build-workspace {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  z-index: 4;
+  contain: layout style;
+}
+.build-workspace:not([data-active="true"]) {
+  display: none;
+}
+.build-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 28px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.agent-0 {
+  color: var(--p-accent);
+}
+.agent-1 {
+  color: var(--ink);
+}
+.agent-2 {
+  color: color-mix(in srgb, var(--p-accent) 65%, var(--ink));
+}
+.cursor-label {
+  position: absolute;
+  top: 23px;
+  left: 15px;
+  padding: 5px 9px;
+  border: 1px solid currentColor;
+  background: var(--bg);
+  font:
+    11px/1.2 var(--font-chivo-mono),
+    monospace;
+  white-space: nowrap;
+}
+.agent-target {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1px solid currentColor;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.agent-target::after {
+  content: "+";
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font:
+    14px/1 var(--font-chivo-mono),
+    monospace;
+}
+.agent-target-scan {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    transparent 35%,
+    currentColor 50%,
+    transparent 65%
+  );
+  opacity: 0;
+}
+.agent-tap {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--p-accent);
+  border-radius: 50%;
+  opacity: 0;
+}
+@media (max-width: 1023px),
+  (pointer: coarse),
+  (prefers-reduced-motion: reduce) {
+  .build-workspace {
+    display: none !important;
+  }
 }

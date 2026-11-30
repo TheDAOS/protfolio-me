@@ -13,6 +13,7 @@ import { useLottie } from "lottie-react";
 import cat from "@/lottie/cat.json";
 import { portfolio as data } from "./portfolio-data.mjs";
 import { BuildSection, BuildWorkspace } from "./lib/agentic-build/components";
+import { startParallelBuild } from "./lib/agentic-build/parallel-build.mjs";
 import { buildAnimationConfig as config } from "./lib/agentic-build/config.mjs";
 import { setupDesktopStripFallback } from "./tech-strip-fallback.mjs";
 
@@ -42,7 +43,11 @@ function Technologies() {
     if (strip.current) return setupDesktopStripFallback(window, strip.current);
   }, []);
   return (
-    <div className="toolkit build-content" id="toolkit">
+    <div
+      className="toolkit build-content"
+      data-build-role="layout"
+      id="toolkit"
+    >
       <span className="toolkit-label">Working with</span>
       <div
         className="tech-window"
@@ -84,6 +89,7 @@ function ProjectPreview({
   return project.href ? (
     <a
       className={`${className} m-zoom`}
+      data-build-role="media"
       href={project.href}
       {...external}
       aria-label={`View ${project.title} repository (opens in a new tab)`}
@@ -91,7 +97,9 @@ function ProjectPreview({
       {preview}
     </a>
   ) : (
-    <div className={className}>{preview}</div>
+    <div className={className} data-build-role="media">
+      {preview}
+    </div>
   );
 }
 
@@ -140,6 +148,11 @@ function ProjectStage() {
         matchMedia("(prefers-reduced-motion: reduce)").matches
       )
         return;
+      const section = stage.current?.closest<HTMLElement>(
+        "[data-build-section]",
+      );
+      if (section?.dataset.buildState === "hydrated")
+        startParallelBuild(window, section, true);
       stage.current?.querySelector(".interaction-frame")?.animate(
         [
           { opacity: 0, transform: "scale(.995)" },
@@ -184,7 +197,7 @@ function ProjectStage() {
   };
   return (
     <>
-      <div className="work-heading build-content">
+      <div className="work-heading build-content" data-build-role="layout">
         <h2>
           Selected work<span className="heading-dot">.</span>
         </h2>
@@ -192,6 +205,7 @@ function ProjectStage() {
       </div>
       <div
         className="project-tabs build-content"
+        data-build-role="controls"
         role="tablist"
         aria-label="Selected projects"
       >
@@ -232,7 +246,7 @@ function ProjectStage() {
             className={`work-panel ${active === index ? "is-active" : ""}`}
           >
             <ProjectPreview project={project} />
-            <div className="project-copy">
+            <div className="project-copy" data-build-role="type">
               <div className="project-meta">
                 <span>0{index + 1} / 03</span>
                 <span>{project.status}</span>
@@ -354,7 +368,7 @@ export default function Home() {
             <span>{data.greeting}</span>
           </div>
           <div className="name-stage">
-            <h1 className="hero-name build-content">
+            <h1 className="hero-name build-content" data-build-role="type">
               Sanju<span className="name-period">.</span>
               <span className="sr-only"> — Frontend developer</span>
             </h1>
@@ -363,20 +377,20 @@ export default function Home() {
             </span>
           </div>
           <div className="hero-bottom build-content">
-            <div className="hero-role">
+            <div className="hero-role" data-build-role="layout">
               <p>
                 Frontend
                 <br />
                 developer.
               </p>
-              <span>
+              <span data-build-role="type">
                 Currently at{" "}
                 <a className="link" href={data.companyUrl} {...external}>
                   {data.company}
                 </a>
               </span>
             </div>
-            <div className="hero-intro">
+            <div className="hero-intro" data-build-role="controls">
               <p>{data.intro}</p>
               <div className="btn-row">
                 <a className="btn btn--primary" href="#projects">
@@ -402,12 +416,12 @@ export default function Home() {
           <ProjectStage />
         </BuildSection>
         <BuildSection id="about" label="03 // about" className="about-section">
-          <div className="about-heading build-content">
+          <div className="about-heading build-content" data-build-role="layout">
             <SectionIndex number="03" label="About me" />
             <h2>{data.aboutGreeting}</h2>
           </div>
           <div className="about-grid">
-            <div className="about-copy build-content">
+            <div className="about-copy build-content" data-build-role="type">
               <p className="about-role">
                 {data.aboutBefore}{" "}
                 <a className="link" href={data.companyUrl} {...external}>
@@ -420,7 +434,7 @@ export default function Home() {
                 Sanju /
               </span>
             </div>
-            <div className="about-art build-content">
+            <div className="about-art build-content" data-build-role="media">
               <Companion />
             </div>
           </div>
@@ -431,7 +445,7 @@ export default function Home() {
           className="contact-section"
         >
           <SectionIndex number="04" label="Contact" />
-          <div className="contact-heading build-content">
+          <div className="contact-heading build-content" data-build-role="type">
             <h2>{data.contactTitle}</h2>
             <a
               className="contact-plus"
@@ -442,13 +456,19 @@ export default function Home() {
             </a>
           </div>
           <div className="contact-body">
-            <div className="contact-copy build-content">
+            <div
+              className="contact-copy build-content"
+              data-build-role="layout"
+            >
               <p>{data.contactCopy}</p>
               <a className="btn btn--primary" href={data.email}>
                 Send an Email <span aria-hidden="true">+</span>
               </a>
             </div>
-            <div className="contact-socials build-content">
+            <div
+              className="contact-socials build-content"
+              data-build-role="controls"
+            >
               {data.socials.map((social) => (
                 <a
                   key={social.label}
@@ -471,7 +491,10 @@ export default function Home() {
               ))}
             </div>
           </div>
-          <footer className="page-footer build-content">
+          <footer
+            className="page-footer build-content"
+            data-build-role="layout"
+          >
             <a className="wordmark" href="#top">
               <Mark />
               <span>Sanju</span>

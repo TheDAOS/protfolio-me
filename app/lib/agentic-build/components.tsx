@@ -53,6 +53,11 @@ export function BuildSection({
         <i className="wire-block wire-two" />
         <i className="build-progress" />
       </div>
+      <div
+        className="build-workspace"
+        data-build-workspace
+        aria-hidden="true"
+      />
     </section>
   );
 }

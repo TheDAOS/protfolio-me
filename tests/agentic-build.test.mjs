@@ -170,3 +170,13 @@ test("keyboard focus reveals a blueprint before interacting", () => {
   f.stop();
   assert.equal(f.timers.size, 0);
 });
+
+test("a stalled observer fails open without polling or a second observer", () => {
+  const f = fixture();
+  f.tick(config.failOpenMs);
+  assert.ok(f.sections.every((el) => el.dataset.buildState === "hydrated"));
+  assert.equal(f.disconnected, true);
+  assert.equal(f.observers, 1);
+  f.stop();
+  assert.equal(f.timers.size, 0);
+});

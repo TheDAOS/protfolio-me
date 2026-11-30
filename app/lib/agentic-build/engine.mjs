@@ -11,6 +11,7 @@ export function setupBuildEngine(win, root, onStatus) {
   const motion = win.matchMedia("(prefers-reduced-motion: reduce)");
   const timers = new Map();
   let observer;
+  let observerHealthTimer;
   let lastY = win.scrollY;
   let lastTime = win.performance.now();
   let fastUntil = -1;
@@ -68,6 +69,7 @@ export function setupBuildEngine(win, root, onStatus) {
   };
   const onMotion = () => {
     if (motion.matches) {
+      win.clearTimeout(observerHealthTimer);
       root.documentElement.dataset.buildMotion = "off";
       sections.forEach(hydrate);
     }
@@ -81,12 +83,18 @@ export function setupBuildEngine(win, root, onStatus) {
   ) {
     observer = new win.IntersectionObserver(
       (entries) => {
+        win.clearTimeout(observerHealthTimer);
         entries.forEach((entry) => {
           if (entry.isIntersecting) start(entry.target);
         });
       },
       { rootMargin: config.rootMargin, threshold: 0 },
     );
+    // An observer that never delivers even its initial entries must fail open.
+    observerHealthTimer = win.setTimeout(() => {
+      sections.forEach(hydrate);
+      observer.disconnect();
+    }, config.failOpenMs);
     sections.forEach((el) => {
       observer.observe(el);
       if ("buildImmediate" in el.dataset) start(el);
@@ -101,6 +109,7 @@ export function setupBuildEngine(win, root, onStatus) {
   return () => {
     stopped = true;
     observer?.disconnect();
+    win.clearTimeout(observerHealthTimer);
     for (const timer of timers.values()) win.clearTimeout(timer);
     timers.clear();
     win.removeEventListener("scroll", onScroll);

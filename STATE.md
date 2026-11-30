@@ -4,19 +4,19 @@ Sanju's portfolio: Next.js 16 App Router, React 19, TypeScript and Tailwind 4. R
 
 ## Branch and scope
 
-`feat/agentic-build-ui`, originally created from fetched `origin/main` at `38aa279` on 2026-11-29. The user rejected the first visual implementation and requested a complete rebuild with TasteSkill, Awesome Design MD, Web Interface Guidelines and Playwright CLI. The rebuilt design uses Chivo, signal red/black, a white project stage, and four chapters. Work is local; no push or deployment is authorized.
+`feat/agentic-build-ui`, originally created from fetched `origin/main` at `38aa279` on 2026-11-29. The user rejected the first visual implementation and requested a complete rebuild with TasteSkill, Awesome Design MD, Web Interface Guidelines and Playwright CLI. The rebuilt design uses Chivo, signal red/black, a white project stage, and four chapters. The previous 2600ms version was pushed to this feature branch with explicit approval at `8fdfc29`. The current multi-cursor revision is local; no deployment has been performed.
 
 ## Behavior
 
-- One 2600ms assembly engine, one IntersectionObserver, immediate hero, 280ms stagger, fast-scroll bypass, focus reveal, reduced motion and failure-safe content.
+- One 3600ms assembly engine, one IntersectionObserver, immediate hero, 220ms stagger, fast-scroll bypass, focus reveal, reduced motion and failure-safe content.
 - Three project tabs share fixed geometry and use View Transitions, a 160ms frame flash, fallback animation, keyboard navigation, URL state and rapid-switch protection. All original project data and images are retained.
 - About contains the original animated cat with Pause/Play. The original technology strip and its Firefox fallback remain. Reduced motion stops both.
-- Status is inline in the header and hidden on mobile. No ghost reticle or fake chat.
+- Status is inline in the header and hidden on mobile. Three desktop cursors simultaneously frame, scan and assemble real elements. No fake chat.
 - Original links, assets, SEO, structured data and Vercel integrations remain. Request résumé composes an email request; no résumé file existed in the baseline.
 
 ## Verification
 
-See `docs/audits/rebuild-verification.md` and `docs/AGENTIC_BUILD.md`. Deterministic tests cover original data/assets/SEO, engine state/cleanup/failure paths and technology fallback. Production browser checks cover 375/768/1024/1440px, zero layout shift, hero timing, project transitions/keyboard/URL/deep links, reduced motion, no JavaScript, blocked client bundles, fast scrolling and all local routes/assets.
+See `docs/audits/parallel-build.md`, `docs/audits/rebuild-verification.md` and `docs/AGENTIC_BUILD.md`. Deterministic tests cover original data/assets/SEO, engine state/cleanup/failure paths and technology fallback. Production browser checks cover 375/768/1024/1440px, zero layout shift, hero timing, project transitions/keyboard/URL/deep links, reduced motion, no JavaScript, blocked client bundles, fast scrolling and all local routes/assets.
 
 Use `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `./scripts/smoke.sh`, `./scripts/lint-architecture.sh`; run `npm run test:browser` against production at port 34174. Artifacts default to `/tmp/portfolio-rebuild-qa/`. Final visual evidence also uses the Playwright CLI and TasteSkill's own browser checkers.
 

@@ -12,3 +12,5 @@
 - Palette correction: the user explicitly dislikes the green direction and requested neo red/black. Use the signal-red/neutral-black TasteSkill brand tokens; do not revert to the original green deal.
 
 - User requested substantially longer, full-page agentic assembly rather than quick hydration. Section construction now lasts 2600ms, with staged wireframes, a scan, stepped progress and 280ms group stagger. This explicitly replaces the earlier 600ms/sub-700ms pacing; retain immediate fast-scroll/focus/reduced-motion bypasses and quick project switching.
+
+- 2026-11-30 motion correction: user rejected jitter and requested multiple simultaneous PC agent cursors. Current lifecycle is 3600ms with continuous reveals, three native-WAAPI workers anchored to real layout/type/media targets, and 900ms tab feedback. This supersedes the prior stepped 2600ms sequence and original one-reticle constraint. Preserve red/black, original content and bypasses. Desktop motion checks and a new 1440×900/60fps recording are documented in `docs/audits/parallel-build.md`.

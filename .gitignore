@@ -43,3 +43,7 @@ next-env.d.ts
 
 # Local Graphify output
 /graphify-out/
+
+# Local design-review browser profiles and captures
+/.playwright-cli/
+/.taste-skill/

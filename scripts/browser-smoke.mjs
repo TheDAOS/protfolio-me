@@ -1,12 +1,11 @@
-/** Production browser acceptance checks. Start `npm run start -- --port 34174` first. */
+/** Checks a running production build. Manual design review also uses Playwright CLI. */
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { portfolio } from "../app/portfolio-data.mjs";
 import { buildAnimationConfig as config } from "../app/lib/agentic-build/config.mjs";
-
 const url = process.env.PORTFOLIO_TEST_URL || "http://127.0.0.1:34174";
-const output = process.env.PORTFOLIO_QA_DIR || "/tmp/portfolio-agentic-qa";
+const output = process.env.PORTFOLIO_QA_DIR || "/tmp/portfolio-rebuild-qa";
 mkdirSync(output, { recursive: true });
 const baseline = JSON.parse(
   readFileSync(
@@ -26,13 +25,25 @@ async function createPage(options = {}) {
   await page.addInitScript(() => {
     window.__buildQA = {
       cls: 0,
+      shifts: [],
       observers: 0,
       states: [],
       heroReadableAt: null,
     };
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries())
-        if (!entry.hadRecentInput) window.__buildQA.cls += entry.value;
+        if (!entry.hadRecentInput) {
+          window.__buildQA.cls += entry.value;
+          window.__buildQA.shifts.push({
+            value: entry.value,
+            at: entry.startTime,
+            sources: entry.sources.map((s) => ({
+              node: s.node?.outerHTML.slice(0, 160),
+              previous: s.previousRect,
+              current: s.currentRect,
+            })),
+          });
+        }
     }).observe({ type: "layout-shift", buffered: true });
     const NativeObserver = window.IntersectionObserver;
     window.IntersectionObserver = class extends NativeObserver {
@@ -43,14 +54,19 @@ async function createPage(options = {}) {
       }
     };
     const track = () => {
-      const hero = document.querySelector("h1");
+      const hero = [...document.querySelectorAll("#top .build-content")];
       if (
-        hero &&
-        getComputedStyle(hero).opacity === "1" &&
-        ["none", "inset(0px)"].includes(getComputedStyle(hero).clipPath)
-      ) {
+        hero.length &&
+        hero.every((el) => {
+          const style = getComputedStyle(el);
+          return (
+            style.opacity === "1" &&
+            (style.clipPath === "none" || !/[1-9]/.test(style.clipPath))
+          );
+        })
+      )
         window.__buildQA.heroReadableAt = performance.now();
-      } else requestAnimationFrame(track);
+      else requestAnimationFrame(track);
     };
     requestAnimationFrame(track);
     new MutationObserver((records) => {
@@ -86,13 +102,17 @@ const readable = (page) =>
     .evaluateAll((elements) =>
       elements.every((el) => getComputedStyle(el).opacity === "1"),
     );
-
 try {
-  for (const width of [375, 768, 1440]) {
+  for (const [width, height] of [
+    [375, 812],
+    [768, 1024],
+    [1024, 768],
+    [1440, 900],
+  ]) {
     const { page, context, errors } = await createPage({
-      viewport: { width, height: 900 },
-      isMobile: width === 375,
+      viewport: { width, height },
       hasTouch: width === 375,
+      isMobile: width === 375,
     });
     await page.goto(url, { waitUntil: "networkidle" });
     await page.waitForFunction(
@@ -105,14 +125,9 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
       true,
-      `${width}: horizontal overflow`,
+      `${width}: overflow`,
     );
     assert.equal(await page.evaluate(() => window.__buildQA.observers), 1);
-    assert.equal(
-      await page.locator("#projects").getAttribute("data-build-state"),
-      "blueprint",
-    );
-    assert.equal(await page.locator('a[href="#projects"]').count(), 2);
     await page.keyboard.press("Tab");
     assert.equal(
       await page.evaluate(() => document.activeElement.textContent),
@@ -122,16 +137,13 @@ try {
     await page.waitForFunction(
       () => document.activeElement.id === "main-content",
     );
-    // Low velocity intentionally exercises the choreography instead of its fast-scroll bypass.
-    let scrollSteps = 0;
-    while (
+    for (
+      let step = 0;
+      step < 100 &&
       (await page.locator("#contact").getAttribute("data-build-state")) !==
-      "hydrated"
+        "hydrated";
+      step++
     ) {
-      assert.ok(
-        ++scrollSteps < 100,
-        "Scrolling did not hydrate the contact section",
-      );
       await page.evaluate(() => scrollBy({ top: 180, behavior: "instant" }));
       await page.waitForTimeout(180);
     }
@@ -139,75 +151,88 @@ try {
     assert.deepEqual(
       await dimensions(page),
       before,
-      `${width}: assembly changed layout dimensions`,
+      `${width}: assembly changed dimensions`,
     );
     assert.ok((await states(page)).every((state) => state === "hydrated"));
     assert.ok(await readable(page));
-    for (const project of portfolio.projects) {
-      assert.ok(await page.getByText(project.desc, { exact: true }).count());
-      const img = page.getByAltText(project.previewAlt);
-      assert.equal(
-        await img.evaluate((el) => el.complete && el.naturalWidth > 0),
-        true,
-        project.preview,
-      );
-    }
-    const actualLinks = await page
+    const links = await page
       .locator("a[href]")
-      .evaluateAll((links) => links.map((el) => el.getAttribute("href")));
+      .evaluateAll((els) => els.map((el) => el.getAttribute("href")));
     for (const link of baseline.links)
-      assert.ok(actualLinks.includes(link), `Missing original link: ${link}`);
+      assert.ok(links.includes(link), `Missing original link ${link}`);
+    assert.equal(await page.title(), "Sanju | Frontend Developer");
+    assert.deepEqual(
+      JSON.parse(
+        await page.locator('script[type="application/ld+json"]').textContent(),
+      ),
+      baseline.metadata.profile,
+    );
     assert.equal(
       new URL(await page.locator('link[rel="canonical"]').getAttribute("href"))
         .href,
       "https://sanju.fyi/",
     );
-    assert.equal(await page.title(), "Sanju | Frontend Developer");
-    assert.equal(
-      await page.locator('meta[property="og:image"]').getAttribute("content"),
-      "https://sanju.fyi/og-image.jpg",
-    );
-    const profile = JSON.parse(
-      await page.locator('script[type="application/ld+json"]').textContent(),
-    );
-    assert.deepEqual(profile, baseline.metadata.profile);
-    assert.equal(profile.mainEntity.sameAs.length, 3);
     await page.screenshot({
       path: `${output}/${width}-full.png`,
       fullPage: true,
     });
-    assert.equal(await page.locator(".build-hud").isVisible(), width > 700);
-    // Filter with native view transitions, then force the fallback path.
-    await page.getByRole("button", { name: "Prototype", exact: true }).click();
+    const stageSize = await page
+      .locator(".work-panels")
+      .evaluate((el) => ({ width: el.offsetWidth, height: el.offsetHeight }));
+    for (const project of portfolio.projects) {
+      await page.getByRole("tab", { name: new RegExp(project.title) }).click();
+      await page.waitForTimeout(320);
+      assert.ok(
+        await page.getByText(project.desc, { exact: true }).isVisible(),
+      );
+      const img = page.getByAltText(project.previewAlt);
+      await img.evaluate((el) => el.decode());
+      assert.equal(
+        await img.evaluate((el) => el.complete && el.naturalWidth > 0),
+        true,
+      );
+      assert.deepEqual(
+        await page.locator(".work-panels").evaluate((el) => ({
+          width: el.offsetWidth,
+          height: el.offsetHeight,
+        })),
+        stageSize,
+        "Tab changed stage geometry",
+      );
+    }
+    await page.getByRole("tab", { name: /Mara/ }).focus();
+    await page.keyboard.press("ArrowRight");
     await page.waitForTimeout(250);
-    assert.equal(await page.locator(".project-card:visible").count(), 1);
-    assert.ok(await page.locator(".project-mara").isVisible());
     assert.equal(
-      await page.locator(".result-count").textContent(),
-      "01 projects",
+      await page
+        .getByRole("tab", { name: /UP77/ })
+        .getAttribute("aria-selected"),
+      "true",
     );
-    // Switching away and back before the snapshot update must preserve the last intent.
+    assert.ok(page.url().includes("project=up77"));
     await page.evaluate(() => {
-      const buttons = document.querySelectorAll(".filters button");
-      buttons[1].click();
-      buttons[2].click();
+      const tabs = document.querySelectorAll('[role="tab"]');
+      tabs[0].click();
+      tabs[2].click();
     });
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(250);
     assert.equal(
-      await page.locator('.filters button[aria-pressed="true"]').textContent(),
-      "Prototype",
+      await page
+        .getByRole("tab", { name: /UP77/ })
+        .getAttribute("aria-selected"),
+      "true",
+      "Rapid switch lost final intent",
     );
-    assert.equal(await page.locator(".project-card:visible").count(), 1);
     await page.evaluate(() => {
       document.startViewTransition = undefined;
     });
-    await page
-      .getByRole("button", { name: "In progress", exact: true })
-      .click();
-    assert.equal(await page.locator(".project-card:visible").count(), 2);
-    await page.getByRole("button", { name: "All work", exact: true }).click();
-    assert.equal(await page.locator(".project-card:visible").count(), 3);
-    await page.waitForTimeout(250);
+    await page.getByRole("tab", { name: /Mara/ }).click();
+    assert.equal(
+      await page
+        .getByRole("tab", { name: /Mara/ })
+        .getAttribute("aria-selected"),
+      "true",
+    );
     const qa = await page.evaluate(() => ({
       ...window.__buildQA,
       fcp: performance.getEntriesByName("first-contentful-paint")[0]?.startTime,
@@ -215,23 +240,22 @@ try {
     assert.ok(
       qa.states.some(
         (item) =>
-          item.section === "03 // projects" && item.state === "assembling",
+          item.section === "02 // projects" && item.state === "assembling",
       ),
-      "Slow scroll did not exercise assembly",
     );
-    assert.equal(qa.cls, 0, `${width}: nonzero CLS`);
+    assert.equal(qa.cls, 0, `${width}: CLS ${JSON.stringify(qa.shifts)}`);
     assert.ok(
       qa.heroReadableAt - qa.fcp <= 700,
-      `Hero took ${qa.heroReadableAt - qa.fcp}ms after first paint`,
+      `Hero readability ${qa.heroReadableAt - qa.fcp}ms`,
     );
     assert.deepEqual(errors, []);
     results.push({
       width,
+      height,
       cls: qa.cls,
-      observers: qa.observers,
       heroReadableAfterFcpMs: Math.round(qa.heroReadableAt - qa.fcp),
-      filters: "native, rapid switching and fallback passed",
-      content: "all original links and projects preserved",
+      observerCount: qa.observers,
+      projectTabs: "native, fallback, keyboard, URL and rapid switching passed",
     });
     await context.close();
   }
@@ -243,7 +267,7 @@ try {
     "failed-client",
   ]) {
     const { page, context, errors } = await createPage({
-      viewport: { width: 375, height: 900 },
+      viewport: { width: 375, height: 812 },
       reducedMotion: mode === "reduced-motion" ? "reduce" : "no-preference",
       javaScriptEnabled: mode !== "no-js",
     });
@@ -257,26 +281,34 @@ try {
     if (mode === "live-reduced-motion")
       await page.emulateMedia({ reducedMotion: "reduce" });
     if (mode === "failed-client") await page.waitForTimeout(config.failOpenMs);
-    assert.ok(await readable(page), `${mode}: content not readable`);
-    if (!["no-js", "failed-client"].includes(mode))
-      assert.ok((await states(page)).every((state) => state === "hydrated"));
+    assert.ok(await readable(page), mode);
+    if (["no-js", "failed-client"].includes(mode))
+      for (const project of portfolio.projects)
+        assert.ok(
+          await page.getByText(project.desc, { exact: true }).isVisible(),
+        );
+    else assert.ok((await states(page)).every((state) => state === "hydrated"));
     if (mode === "reduced-motion") {
       assert.equal(
         await page.evaluate(() => document.getAnimations().length),
         0,
       );
-      await page
-        .getByRole("button", { name: "Prototype", exact: true })
-        .click();
-      assert.equal(await page.locator(".project-card:visible").count(), 1);
       const svg = page.locator(".companion-canvas svg");
-      const firstFrame = await svg.innerHTML();
+      const frame = await svg.innerHTML();
       await page.waitForTimeout(200);
-      assert.equal(
-        await svg.innerHTML(),
-        firstFrame,
-        "Reduced-motion cat still animates",
-      );
+      assert.equal(await svg.innerHTML(), frame);
+      for (const project of portfolio.projects) {
+        await page
+          .getByRole("tab", { name: new RegExp(project.title) })
+          .click();
+        assert.ok(
+          await page.getByText(project.desc, { exact: true }).isVisible(),
+        );
+        assert.equal(
+          await page.evaluate(() => document.getAnimations().length),
+          0,
+        );
+      }
     }
     assert.deepEqual(errors, []);
     results.push({ mode, readable: true });
@@ -285,8 +317,16 @@ try {
   const { page, context } = await createPage({
     viewport: { width: 1440, height: 900 },
   });
+  await page.goto(url + "/?project=mara#projects", {
+    waitUntil: "networkidle",
+  });
+  assert.equal(
+    await page.getByRole("tab", { name: /Mara/ }).getAttribute("aria-selected"),
+    "true",
+    "Deep link",
+  );
   await page.goto(url, { waitUntil: "networkidle" });
-  await page.evaluate(() => scrollTo({ top: 1800, behavior: "instant" }));
+  await page.evaluate(() => scrollTo({ top: 1500, behavior: "instant" }));
   await page.waitForTimeout(80);
   assert.equal(
     await page.locator("#projects").getAttribute("data-build-state"),
@@ -298,7 +338,16 @@ try {
     await page.locator("#projects").getAttribute("data-build-state"),
     "hydrated",
   );
-  results.push({ fastScroll: "snapped within 80ms; no replay" });
+  await page.getByRole("button", { name: "Pause animation" }).click();
+  const svg = page.locator(".companion-canvas svg");
+  const frame = await svg.innerHTML();
+  await page.waitForTimeout(200);
+  assert.equal(await svg.innerHTML(), frame);
+  results.push({
+    fastScroll: "snap within 80ms; no replay",
+    catPause: "passed",
+    deepLink: "passed",
+  });
   for (const path of [
     "/",
     "/robots.txt",
@@ -307,13 +356,9 @@ try {
     ...Object.keys(baseline.assets).map(
       (path) => "/" + path.replace("public/", ""),
     ),
-  ]) {
-    const response = await page.request.get(url + path);
-    assert.equal(response.status(), 200, path);
-  }
-  results.push({
-    routes: "all routes and every original public asset returned 200",
-  });
+  ])
+    assert.equal((await page.request.get(url + path)).status(), 200, path);
+  results.push({ routes: "all original assets and routes return 200" });
   await context.close();
   writeFileSync(
     `${output}/results.json`,

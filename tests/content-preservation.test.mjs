@@ -33,5 +33,6 @@ test("all original metadata and structured data remain unchanged", () => {
     .slice(source.indexOf("const title ="), source.indexOf("export default"))
     .replace("export const metadata: Metadata", "const metadata");
   const actual = Function(code + ";return {profile,metadata};")();
+  delete actual.metadata.other; // Additive page-kind hints do not replace any original SEO field.
   assert.deepEqual(JSON.parse(JSON.stringify(actual)), baseline.metadata);
 });

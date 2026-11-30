@@ -1,66 +1,56 @@
 "use client";
 
 import Image from "next/image";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
+import { flushSync } from "react-dom";
 import { useLottie } from "lottie-react";
 import cat from "@/lottie/cat.json";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { flushSync } from "react-dom";
 import { portfolio as data } from "./portfolio-data.mjs";
-import { setupDesktopStripFallback } from "./tech-strip-fallback.mjs";
 import { BuildSection, BuildWorkspace } from "./lib/agentic-build/components";
 import { buildAnimationConfig as config } from "./lib/agentic-build/config.mjs";
+import { setupDesktopStripFallback } from "./tech-strip-fallback.mjs";
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
-
-function Companion() {
-  const { View, play, pause, goToAndStop } = useLottie({
-    animationData: cat,
-    loop: true,
-    autoplay: false,
-    rendererSettings: { progressiveLoad: true },
-    style: { width: "100%", height: "100%" },
-  });
-  useEffect(() => {
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => {
-      if (motion.matches) goToAndStop(0, true);
-      else if (document.hidden) pause();
-      else play();
-    };
-    sync();
-    motion.addEventListener("change", sync);
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      pause();
-      motion.removeEventListener("change", sync);
-      document.removeEventListener("visibilitychange", sync);
-    };
-  }, [play, pause, goToAndStop]);
+const slugs = data.projects.map((project) => project.title.toLowerCase());
+function Mark() {
   return (
-    <div className="companion-canvas" aria-hidden="true">
-      {View}
-    </div>
+    <span className="site-mark" aria-hidden="true">
+      <i />
+      <i />
+      <i />
+      <i />
+    </span>
   );
 }
-
+function SectionIndex({ number, label }: { number: string; label: string }) {
+  return (
+    <p className="section-index">
+      <span>{number}</span>
+      <span>{label}</span>
+    </p>
+  );
+}
 function Technologies() {
   const strip = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (strip.current) return setupDesktopStripFallback(window, strip.current);
   }, []);
   return (
-    <BuildSection id="toolkit" label="02 // toolkit" className="toolkit">
-      <div className="section-meta build-content">
-        <span>Tools of the trade</span>
-        <span>web / mobile / native</span>
-      </div>
+    <div className="toolkit build-content" id="toolkit">
+      <span className="toolkit-label">Working with</span>
       <div
-        className="tech-window build-content"
+        className="tech-window"
         role="img"
         aria-label={`Technologies: ${data.technologies.join(", ")}`}
       >
-        <div className="tech-strip" ref={strip} aria-hidden="true">
-          {Array.from({ length: 4 }, (_, index) => (
+        <div ref={strip} className="tech-strip" aria-hidden="true">
+          {[0, 1, 2, 3].map((index) => (
             <span className="tech-repeat" key={index}>
               {data.technologies.map((tech) => (
                 <span key={tech}>
@@ -72,133 +62,183 @@ function Technologies() {
           ))}
         </div>
       </div>
-    </BuildSection>
+    </div>
   );
 }
 
-type Filter = "All work" | "In progress" | "Prototype";
-function Projects() {
-  const [filter, setFilter] = useState<Filter>("All work");
-  const grid = useRef<HTMLDivElement>(null);
-  const transition = useRef<ViewTransition | null>(null);
-  const filterRequest = useRef(0);
-  const desiredFilter = useRef<Filter>("All work");
-  useEffect(
-    () => () => {
-      filterRequest.current++;
-      transition.current?.skipTransition();
-    },
-    [],
+function ProjectPreview({
+  project,
+}: {
+  project: (typeof data.projects)[number];
+}) {
+  const className = `project-image project-image-${project.title.toLowerCase()} build-media`;
+  const preview = (
+    <Image
+      src={project.preview}
+      alt={project.previewAlt}
+      width={project.title === "UP77" ? 1280 : 1440}
+      height={project.title === "UP77" ? 720 : 900}
+      sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1023px) calc(100vw - 96px), 820px"
+    />
   );
-  const selectFilter = (next: Filter) => {
-    if (next === desiredFilter.current) return;
-    desiredFilter.current = next;
-    const request = ++filterRequest.current;
-    const update = () => {
-      if (request === filterRequest.current) flushSync(() => setFilter(next));
+  return project.href ? (
+    <a
+      className={`${className} m-zoom`}
+      href={project.href}
+      {...external}
+      aria-label={`View ${project.title} repository (opens in a new tab)`}
+    >
+      {preview}
+    </a>
+  ) : (
+    <div className={className}>{preview}</div>
+  );
+}
+
+function ProjectStage() {
+  const [active, setActive] = useState(0);
+  const desired = useRef(0);
+  const request = useRef({ id: 0 });
+  const stage = useRef<HTMLDivElement>(null);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const transition = useRef<ViewTransition | null>(null);
+  useEffect(() => {
+    const sequence = request.current;
+    const readUrl = () => {
+      sequence.id++;
+      transition.current?.skipTransition();
+      const index = slugs.indexOf(
+        new URL(location.href).searchParams.get("project") ?? slugs[0],
+      );
+      desired.current = Math.max(0, index);
+      setActive(desired.current);
     };
-    const flash = () =>
-      grid.current?.querySelector(".reframe")?.animate(
+    readUrl();
+    addEventListener("popstate", readUrl);
+    return () => {
+      sequence.id++;
+      transition.current?.skipTransition();
+      removeEventListener("popstate", readUrl);
+    };
+  }, []);
+  const choose = (index: number) => {
+    if (index === desired.current) return;
+    desired.current = index;
+    const id = ++request.current.id;
+    transition.current?.skipTransition();
+    const commit = () => {
+      if (id !== request.current.id) return;
+      flushSync(() => setActive(index));
+      const url = new URL(location.href);
+      if (index === 0) url.searchParams.delete("project");
+      else url.searchParams.set("project", slugs[index]);
+      history.replaceState(null, "", url);
+    };
+    const flash = () => {
+      if (
+        id !== request.current.id ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches
+      )
+        return;
+      stage.current?.querySelector(".interaction-frame")?.animate(
         [
           { opacity: 0, transform: "scale(.995)" },
-          { opacity: 0.8, offset: 0.35 },
+          { opacity: 1, offset: 0.25 },
           { opacity: 0, transform: "scale(1)" },
         ],
         { duration: config.reframeMs, easing: "ease-out" },
       );
-    transition.current?.skipTransition();
+      stage.current
+        ?.querySelector(".work-panel.is-active .project-image")
+        ?.animate(
+          [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }],
+          {
+            duration: config.frameMs + config.detailMs,
+            easing: "cubic-bezier(.2,.8,.2,1)",
+          },
+        );
+    };
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      update();
+      commit();
       return;
     }
     if (document.startViewTransition) {
-      transition.current = document.startViewTransition(update);
-      // A skipped transition still applies the update; rejection must not become an unhandled error.
+      transition.current = document.startViewTransition(commit);
       void transition.current.ready.then(flash, () => {});
     } else {
-      update();
+      commit();
       flash();
     }
   };
-  const count = data.projects.filter(
-    (project) => filter === "All work" || project.status === filter,
-  ).length;
+  const onKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let next = index;
+    if (event.key === "ArrowRight") next = (index + 1) % data.projects.length;
+    else if (event.key === "ArrowLeft")
+      next = (index + data.projects.length - 1) % data.projects.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = data.projects.length - 1;
+    else return;
+    event.preventDefault();
+    tabs.current[next]?.focus();
+    choose(next);
+  };
   return (
-    <BuildSection
-      id="projects"
-      label="03 // projects"
-      className="section-block projects-section"
-    >
-      <div className="section-meta build-content">
-        <span>03 // projects</span>
-        <span>Selected works / 2026</span>
-      </div>
-      <div className="section-heading build-content">
+    <>
+      <div className="work-heading build-content">
         <h2>
-          Things I&apos;m
-          <br />
-          <span>building.</span>
+          Selected work<span className="heading-dot">.</span>
         </h2>
-        <p>
-          Web workspaces, local language tools,
-          <br className="desktop-break" /> and pixel-art worlds.
-        </p>
+        <span className="work-count">03 projects</span>
       </div>
-      <div className="project-toolbar build-content">
-        <div
-          className="filters"
-          role="group"
-          aria-label="Filter projects by status"
-        >
-          {(["All work", "In progress", "Prototype"] as Filter[]).map(
-            (value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={filter === value}
-                onClick={() => selectFilter(value)}
-              >
-                {value}
-              </button>
-            ),
-          )}
-        </div>
-        <span className="result-count" role="status" aria-live="polite">
-          {String(count).padStart(2, "0")} projects
-        </span>
+      <div
+        className="project-tabs build-content"
+        role="tablist"
+        aria-label="Selected projects"
+      >
+        {data.projects.map((project, index) => (
+          <button
+            type="button"
+            role="tab"
+            key={project.title}
+            ref={(el) => {
+              tabs.current[index] = el;
+            }}
+            id={`tab-${slugs[index]}`}
+            aria-controls={`work-${slugs[index]}`}
+            aria-selected={active === index}
+            tabIndex={active === index ? 0 : -1}
+            onKeyDown={(event) => onKey(event, index)}
+            onClick={() => choose(index)}
+          >
+            <span className="tab-number" aria-hidden="true">
+              0{index + 1}
+            </span>
+            <span>{project.title}</span>
+            <span className="tab-status">{project.status}</span>
+            <span className="tab-cross" aria-hidden="true">
+              +
+            </span>
+          </button>
+        ))}
       </div>
-      <div className="project-grid" ref={grid}>
-        <div className="reframe" aria-hidden="true" />
+      <div className="work-panels build-content" ref={stage}>
+        <div className="interaction-frame" aria-hidden="true" />
         {data.projects.map((project, index) => (
           <article
             key={project.title}
-            hidden={filter !== "All work" && project.status !== filter}
-            className={`project-card build-content project-${project.title.toLowerCase()}`}
-            data-build-item
-            style={
-              {
-                "--build-index": Math.min(index, config.maxStaggerItems - 1),
-              } as CSSProperties
-            }
+            role="tabpanel"
+            id={`work-${slugs[index]}`}
+            aria-labelledby={`tab-${slugs[index]}`}
+            className={`work-panel ${active === index ? "is-active" : ""}`}
           >
-            <div className="project-preview build-media">
-              <Image
-                src={project.preview}
-                alt={project.previewAlt}
-                width={project.title === "UP77" ? 1280 : 1440}
-                height={project.title === "UP77" ? 720 : 900}
-                sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1200px) 50vw, 570px"
-              />
-              <span className="preview-index" aria-hidden="true">
-                0{index + 1} / {project.title.toLowerCase()}
-              </span>
-            </div>
-            <div className="project-body">
-              <div className="project-title">
-                <h3>{project.title}</h3>
-                <span className="project-status">{project.status}</span>
+            <ProjectPreview project={project} />
+            <div className="project-copy">
+              <div className="project-meta">
+                <span>0{index + 1} / 03</span>
+                <span>{project.status}</span>
               </div>
-              <p>{project.desc}</p>
+              <h3>{project.title}</h3>
+              <p className="project-description">{project.desc}</p>
               <ul
                 className="project-tags"
                 aria-label={`${project.title} technologies`}
@@ -209,179 +249,242 @@ function Projects() {
               </ul>
               {project.href ? (
                 <a
+                  className="project-source link"
                   href={project.href}
                   {...external}
-                  className="project-link"
                   aria-label={`View ${project.title} on GitHub (opens in a new tab)`}
                 >
-                  View on GitHub <span aria-hidden="true">[ open source ]</span>
+                  View on GitHub
                 </a>
               ) : (
                 <p className="private-label">
-                  Private repository{" "}
-                  <span aria-hidden="true">[ local work ]</span>
+                  <span aria-hidden="true">▧</span> Private repository
                 </p>
               )}
             </div>
-            <span className="card-crosshair" aria-hidden="true">
-              +
-            </span>
           </article>
         ))}
       </div>
-    </BuildSection>
+      <p className="project-live sr-only" role="status" aria-live="polite">
+        Showing {data.projects[active].title}
+      </p>
+    </>
+  );
+}
+
+function Companion() {
+  const [paused, setPaused] = useState(false);
+  const { View, play, pause, goToAndStop } = useLottie({
+    animationData: cat,
+    loop: true,
+    autoplay: false,
+    style: { width: "100%", height: "100%" },
+  });
+  useEffect(() => {
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      if (motion.matches) goToAndStop(0, true);
+      else if (paused || document.hidden) pause();
+      else play();
+    };
+    sync();
+    motion.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      pause();
+      motion.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [paused, play, pause, goToAndStop]);
+  return (
+    <div className="companion-stage">
+      <div className="companion-canvas" aria-hidden="true">
+        {View}
+      </div>
+      <button
+        type="button"
+        className="animation-toggle"
+        aria-pressed={paused}
+        onClick={() => setPaused((value) => !value)}
+      >
+        {paused ? "Play animation" : "Pause animation"}
+        <span aria-hidden="true">{paused ? "▷" : "Ⅱ"}</span>
+      </button>
+    </div>
   );
 }
 
 export default function Home() {
   return (
     <BuildWorkspace>
-      <a className="skip-link" href="#main-content">
-        Skip to content
-      </a>
-      <header className="site-header">
-        <a href="#top" className="wordmark" aria-label="Sanju, back to top">
-          Sanju<span>_</span>
-        </a>
-        <nav aria-label="Main navigation">
-          <a href="#projects">Projects</a>
-          <a href="#about">About</a>
-          <a href="#contact">Hi!</a>
-        </nav>
-        <span className="header-note">A personal workspace</span>
+      <header className="nav site-header">
+        <div className="wrap header-inner">
+          <a className="skip-link" href="#main-content">
+            Skip to content
+          </a>
+          <a className="wordmark" href="#top" aria-label="Sanju, back to top">
+            <Mark />
+            <span>Sanju</span>
+          </a>
+          <nav aria-label="Main navigation">
+            <a href="#projects">Projects</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+          </nav>
+          {config.hud && (
+            <output
+              className="build-status"
+              data-build-status
+              aria-hidden="true"
+            >
+              assembling 01/04
+            </output>
+          )}
+        </div>
       </header>
       <main id="main-content" tabIndex={-1}>
-        <BuildSection id="top" label="01 // hero" className="hero" immediate>
-          <div className="section-meta build-content">
-            <span>01 // portfolio</span>
-            <span>Sanju / Frontend Developer</span>
+        <BuildSection
+          id="top"
+          label="01 // introduction"
+          className="hero"
+          immediate
+        >
+          <div className="hero-topline build-content">
+            <SectionIndex number="01" label="Personal portfolio" />
+            <span>{data.greeting}</span>
           </div>
-          <div className="hero-grid">
-            <div className="hero-copy">
-              <p className="eyebrow build-content">{data.greeting}</p>
-              <h1 className="build-content">
+          <div className="name-stage">
+            <h1 className="hero-name build-content">
+              Sanju<span className="name-period">.</span>
+              <span className="sr-only"> — Frontend developer</span>
+            </h1>
+            <span className="name-measure" aria-hidden="true">
+              &lt; / &gt;
+            </span>
+          </div>
+          <div className="hero-bottom build-content">
+            <div className="hero-role">
+              <p>
                 Frontend
                 <br />
-                <span>developer.</span>
-              </h1>
-              <p className="hero-description build-content">{data.intro}</p>
-              <div className="hero-actions build-content">
-                <a href="#projects" className="button button-primary">
-                  My work
-                  <span className="action-hint" aria-hidden="true">
-                    [ explore ]
-                  </span>
+                developer.
+              </p>
+              <span>
+                Currently at{" "}
+                <a className="link" href={data.companyUrl} {...external}>
+                  {data.company}
+                </a>
+              </span>
+            </div>
+            <div className="hero-intro">
+              <p>{data.intro}</p>
+              <div className="btn-row">
+                <a className="btn btn--primary" href="#projects">
+                  View projects <span aria-hidden="true">+</span>
                 </a>
                 <a
+                  className="btn btn--secondary"
                   href={data.email + "?subject=Resume%20request"}
-                  className="button button-secondary"
                 >
                   Request résumé
                 </a>
               </div>
             </div>
-            <div className="companion build-content">
-              <div className="companion-meta">
-                <span>cat.json</span>
-                <span>●</span>
-              </div>
-              <div className="companion-stage build-media">
-                <Companion />
-              </div>
-              <div className="companion-caption">
-                <span>A little personality.</span>
-                <span aria-hidden="true">+</span>
-              </div>
-            </div>
           </div>
-          <div className="hero-bottom build-content">
-            <span>
-              Currently at{" "}
-              <a href={data.companyUrl} {...external}>
-                {data.company}
-              </a>
-            </span>
-            <span>
-              Scroll to assemble the rest <span aria-hidden="true">↓</span>
-            </span>
-          </div>
+          <Technologies />
         </BuildSection>
-        <Technologies />
-        <Projects />
         <BuildSection
-          id="about"
-          label="04 // about"
-          className="section-block about-section"
+          id="projects"
+          label="02 // projects"
+          className="projects-section ground-inverse"
         >
-          <div className="section-meta build-content">
-            <span>04 // about</span>
-            <span>The person behind the pixels</span>
+          <SectionIndex number="02" label="Projects / index" />
+          <ProjectStage />
+        </BuildSection>
+        <BuildSection id="about" label="03 // about" className="about-section">
+          <div className="about-heading build-content">
+            <SectionIndex number="03" label="About me" />
+            <h2>{data.aboutGreeting}</h2>
           </div>
           <div className="about-grid">
-            <h2 className="build-content">
-              About
-              <br />
-              <span>me.</span>
-            </h2>
             <div className="about-copy build-content">
-              <p className="about-greeting">{data.aboutGreeting}</p>
-              <p>
+              <p className="about-role">
                 {data.aboutBefore}{" "}
-                <a href={data.companyUrl} {...external}>
+                <a className="link" href={data.companyUrl} {...external}>
                   {data.company}
                 </a>
-                {data.aboutAfter}
+                .
               </p>
-              <div className="about-signature" aria-hidden="true">
-                Sanju<span>_</span>
-              </div>
+              <p className="about-statement">{data.aboutAfter.slice(2)}</p>
+              <span className="about-signature" aria-hidden="true">
+                Sanju /
+              </span>
+            </div>
+            <div className="about-art build-content">
+              <Companion />
             </div>
           </div>
         </BuildSection>
         <BuildSection
           id="contact"
-          label="05 // contact"
-          className="section-block contact-section"
+          label="04 // contact"
+          className="contact-section"
         >
-          <div className="section-meta build-content">
-            <span>05 // contact</span>
-            <span>Good things start with a hello</span>
+          <SectionIndex number="04" label="Contact" />
+          <div className="contact-heading build-content">
+            <h2>{data.contactTitle}</h2>
+            <a
+              className="contact-plus"
+              href={data.email}
+              aria-label="Send an email to Sanju"
+            >
+              <span aria-hidden="true">+</span>
+            </a>
           </div>
-          <div className="contact-grid">
-            <div className="build-content">
-              <h2>{data.contactTitle}</h2>
+          <div className="contact-body">
+            <div className="contact-copy build-content">
               <p>{data.contactCopy}</p>
-              <a className="button button-primary" href={data.email}>
-                Send an Email
-                <span className="action-hint" aria-hidden="true">
-                  [ say hello ]
-                </span>
+              <a className="btn btn--primary" href={data.email}>
+                Send an Email <span aria-hidden="true">+</span>
               </a>
             </div>
-            <div className="socials build-content">
+            <div className="contact-socials build-content">
               {data.socials.map((social) => (
                 <a
                   key={social.label}
                   href={social.href}
                   {...(social.label === "Email" ? {} : external)}
                 >
-                  <span>{social.label}</span>
-                  <span className="social-handle">{social.handle}</span>
+                  <span className="social-name">
+                    {social.label}
+                    <span aria-hidden="true">↗</span>
+                  </span>
+                  <span className="social-handle">
+                    {social.handle.split(/(?=@)/).map((part, index) => (
+                      <Fragment key={index}>
+                        {index > 0 && <wbr />}
+                        {part}
+                      </Fragment>
+                    ))}
+                  </span>
                 </a>
               ))}
             </div>
           </div>
+          <footer className="page-footer build-content">
+            <a className="wordmark" href="#top">
+              <Mark />
+              <span>Sanju</span>
+            </a>
+            <p>
+              © {new Date().getFullYear()} — {data.footer}
+            </p>
+            <a href="#top">
+              Back to top <span aria-hidden="true">↑</span>
+            </a>
+          </footer>
         </BuildSection>
       </main>
-      <footer>
-        <a href="#top" className="wordmark">
-          Sanju<span>_</span>
-        </a>
-        <p>
-          © {new Date().getFullYear()} — {data.footer}
-        </p>
-        <a href="#top">Back to top</a>
-      </footer>
     </BuildWorkspace>
   );
 }

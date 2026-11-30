@@ -1778,3 +1778,34 @@ html[data-build-motion="on"] [data-build-driven="true"] .build-media {
 .cursor-label {
   top: -56px;
 }
+
+/* Construction recipes act on the real parts, with all geometry reserved. */
+[data-build-recipe="components"] .project-image {
+  transform-origin: top center;
+}
+[data-build-recipe="components"] .project-source,
+[data-build-recipe="components"] .private-label,
+[data-build-recipe="components"] .project-tabs {
+  transform-origin: left center;
+}
+.component-rail {
+  position: absolute;
+  background: currentColor;
+  transform-origin: top left;
+  opacity: 0;
+}
+.component-contact {
+  position: absolute;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+}
+.component-cursor .cursor-label {
+  min-width: 0;
+  top: -32px;
+}
+@media print {
+  .finish-build {
+    display: none !important;
+  }
+}

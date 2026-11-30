@@ -30,6 +30,18 @@ export const buildAnimationConfig = Object.freeze({
   cursorDoneMs: 600,
   cursorSamples: 32,
   interactionBuildMs: 1600,
+  componentTravelMs: 180,
+  componentRailsMs: 760,
+  componentSurfaceMs: 880,
+  componentHeadingMs: 620,
+  componentMediaMs: 2100,
+  componentTextMs: 460,
+  componentChipMs: 360,
+  componentActionMs: 600,
+  componentVerifyMs: 900,
+  componentHoldMs: 700,
+  componentOffsetPx: 28,
+  componentMediaScale: 0.72,
 });
 
 export const buildCssVariables = Object.fromEntries(

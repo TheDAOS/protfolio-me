@@ -80,6 +80,7 @@ function ProjectPreview({
   const className = `project-image project-image-${project.title.toLowerCase()} build-media`;
   const preview = (
     <Image
+      data-component-part="image"
       src={project.preview}
       alt={project.previewAlt}
       width={project.title === "UP77" ? 1280 : 1440}
@@ -169,13 +170,10 @@ function ProjectStage() {
       );
       stage.current
         ?.querySelector(".work-panel.is-active .project-image")
-        ?.animate(
-          [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }],
-          {
-            duration: config.interactionFrameMs + config.detailMs,
-            easing: "cubic-bezier(.2,.8,.2,1)",
-          },
-        );
+        ?.animate([{ transform: "scale(.985)" }, { transform: "scale(1)" }], {
+          duration: config.interactionFrameMs + config.detailMs,
+          easing: "cubic-bezier(.2,.8,.2,1)",
+        });
     };
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       commit();
@@ -261,18 +259,26 @@ function ProjectStage() {
               data-build-role="type"
               data-build-label="project copy"
             >
-              <div className="project-meta">
+              <div className="project-meta" data-component-part="meta">
                 <span>0{index + 1} / 03</span>
                 <span>{project.status}</span>
               </div>
-              <h3>{project.title}</h3>
-              <p className="project-description">{project.desc}</p>
+              <h3 data-component-part="title">{project.title}</h3>
+              <p className="project-description">
+                {project.desc.split(/(?<=, )/).map((part, index) => (
+                  <span key={index} data-component-part="copy">
+                    {part}
+                  </span>
+                ))}
+              </p>
               <ul
                 className="project-tags"
                 aria-label={`${project.title} technologies`}
               >
                 {project.tags.map((tag) => (
-                  <li key={tag}>{tag}</li>
+                  <li key={tag} data-component-part="chip">
+                    {tag}
+                  </li>
                 ))}
               </ul>
               {project.href ? (
@@ -282,11 +288,14 @@ function ProjectStage() {
                   {...external}
                   aria-label={`View ${project.title} on GitHub (opens in a new tab)`}
                 >
-                  View on GitHub
+                  <span data-component-part="action-label">View on GitHub</span>
                 </a>
               ) : (
                 <p className="private-label">
-                  <span aria-hidden="true">▧</span> Private repository
+                  <span aria-hidden="true">▧</span>{" "}
+                  <span data-component-part="action-label">
+                    Private repository
+                  </span>
                 </p>
               )}
             </div>

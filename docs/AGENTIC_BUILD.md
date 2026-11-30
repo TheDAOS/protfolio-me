@@ -14,6 +14,12 @@ Rebuilt after the user's rejection of the first design. Next.js App Router, Reac
 - `tests/fixtures/portfolio-baseline.json`: independent content/asset/SEO baseline from `38aa279`.
 - `scripts/browser-smoke.mjs`: production browser checks; `docs/audits/rebuild-verification.md`: results and skill audit limitations.
 
+## Component-construction milestone
+
+The user rejected the generic cursor wipe. The current first milestone uses `project-build.mjs` and `task-graph.mjs` for the active project panel. These use transform/opacity operations on separate real DOM parts rather than clip-path masks. Media waits for its layout slot, copy is composed in independent fragments, technology chips attach individually, and the source action waits for media and copy. Task durations are the `component*` tokens in `config.mjs`. `npm run test:components` checks actual object contact, dependency handoff, separate copy staging, absence of wipes, interruption and zero CLS.
+
+The hero, About and Contact remain on the previous engine below. The migration plan is `docs/COMPONENT_ASSEMBLY_PLAN.md`; initial evidence is `docs/audits/component-build.md`. This first milestone is not a claim that the page-wide migration is complete.
+
 ## Timing and controls
 
 All timing and velocity tokens live in `app/lib/agentic-build/config.mjs`. Desktop assembly lasts **8000ms**, at the user's request for workers that visibly perform longer tasks. `parallel-build.mjs` now owns the actual content reveal, not merely a decorative cursor layer. Each `[data-build-role]` element has exactly one worker. Nested targets are avoided so a parent cannot hide an already-completed child.

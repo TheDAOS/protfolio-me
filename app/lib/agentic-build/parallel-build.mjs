@@ -1,3 +1,4 @@
+import { startProjectBuild, stopProjectBuild } from "./project-build.mjs";
 import { buildAnimationConfig as config } from "./config.mjs";
 const active = new WeakMap();
 const lanes = [
@@ -129,6 +130,7 @@ export function planParallelBuild(rects, width, height, interaction = false) {
     .filter(Boolean);
 }
 export function stopParallelBuild(section) {
+  stopProjectBuild(section);
   active.get(section)?.();
 }
 
@@ -144,6 +146,8 @@ export function startParallelBuild(win, section, interaction = false) {
     ).matches
   )
     return;
+  if (section.id === "projects")
+    return startProjectBuild(win, section, interaction);
   const origin = section.getBoundingClientRect();
   const rects = [...section.querySelectorAll("[data-build-role]")]
     .filter((el) => !el.closest(".work-panel:not(.is-active)"))

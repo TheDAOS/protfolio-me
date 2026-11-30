@@ -1,0 +1,381 @@
+{
+  "status": "open",
+  "round": 3,
+  "open": [
+    {
+      "check": "assets",
+      "where": "(the page)",
+      "msg": "the script _vercel/speed-insights/script.js did not load (404)",
+      "fix": "fix the path, or remove the reference",
+      "widths": [1440],
+      "from": "consistency",
+      "ids": ["assets"],
+      "wheres": ["(the page)"]
+    },
+    {
+      "check": "no-visual",
+      "where": "section#top \"Sanju. \u2014 Frontend developer\"",
+      "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+      "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+      "widths": [1440, 390],
+      "from": "consistency",
+      "ids": ["no-visual"],
+      "wheres": ["section#top \"Sanju. \u2014 Frontend developer\""]
+    },
+    {
+      "check": "text-only",
+      "where": "section#contact \"Wanna Chat?\"",
+      "msg": "the closing section is only text: no picture, icon, mock or effect in it",
+      "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
+      "widths": [1440, 390],
+      "from": "consistency",
+      "ids": ["text-only"],
+      "wheres": ["section#contact \"Wanna Chat?\""]
+    },
+    {
+      "check": "copy-headings",
+      "where": "section#projects > div.wrap > div.work-heading.build-content > h2 \"Selected work.\"",
+      "msg": "\"Selected work.\" names no product, part, place or section (3 headings like it; at most one brand line per page) (and 2 more like it: \"Aetherius\", \"Wanna Chat?\")",
+      "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+      "widths": [1440],
+      "from": "consistency",
+      "ids": ["copy-headings"],
+      "wheres": [
+        "section#projects > div.wrap > div.work-heading.build-content > h2 \"Selected work.\""
+      ]
+    },
+    {
+      "check": "heading-scale",
+      "where": "section#contact > div.wrap > div.contact-heading.build-content > h2 \"Wanna Chat?\"",
+      "msg": "h2 headings in 2 sizes, 76px (\"Selected work.\") to 150px (x1.97)",
+      "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
+      "widths": [1440],
+      "from": "consistency",
+      "ids": ["heading-scale"],
+      "wheres": [
+        "section#contact > div.wrap > div.contact-heading.build-content > h2 \"Wanna Chat?\""
+      ]
+    },
+    {
+      "check": "hero-enter",
+      "where": "section#top",
+      "msg": "the hero does not enter on load: no head line setting html.m-enter (motion.md, The hero's entrance)",
+      "fix": "put data-enter on the hero <section> and keep the head line from starter.html that sets html.m-enter",
+      "widths": [1440],
+      "from": "consistency",
+      "ids": ["hero-enter"],
+      "wheres": ["section#top"]
+    },
+    {
+      "check": "moment-none",
+      "where": "(the page)",
+      "msg": "a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+      "fix": "deal one (moments.mjs pick --page software) and mount it in its own section",
+      "widths": [1440],
+      "from": "consistency",
+      "ids": ["moment-none"],
+      "wheres": ["(the page)"]
+    },
+    {
+      "check": "section-air",
+      "where": "section#projects > div.wrap > div.project-tabs.build-content \"01AetheriusIn progress+02MaraPrototype+0\"",
+      "msg": "a bottom border across 100% of the container, between the section's content: sections and their parts are told apart by air and ground, not lines (SR-3)",
+      "fix": "take the rule out: sections and their parts are parted by their ground and the air between them",
+      "widths": [1440],
+      "from": "consistency",
+      "ids": ["section-air"],
+      "wheres": [
+        "section#projects > div.wrap > div.project-tabs.build-content \"01AetheriusIn progress+02MaraPrototype+0\""
+      ]
+    },
+    {
+      "check": "section-air",
+      "where": "section#contact > div.wrap > footer.page-footer.build-content \"Sanju\u00a9 2026 \u2014 Built with chaos and coffe\"",
+      "msg": "a top border across 100% of the container, between the section's content: sections and their parts are told apart by air and ground, not lines (SR-3)",
+      "fix": "take the rule out: sections and their parts are parted by their ground and the air between them",
+      "widths": [1440],
+      "from": "consistency",
+      "ids": ["section-air"],
+      "wheres": [
+        "section#contact > div.wrap > footer.page-footer.build-content \"Sanju\u00a9 2026 \u2014 Built with chaos and coffe\""
+      ]
+    },
+    {
+      "check": "one-heading",
+      "where": "section#projects > div.wrap > div.work-heading.build-content > h2 \"Selected work.\"",
+      "msg": "headings of two sections show whole on one screen at 7 of 55 scroll positions (12.7%; at scroll 250, 300, 350, 400px), here with \"Frontenddeveloper.\": at most 3% on a desktop (SR-5)",
+      "fix": "make the sections one screen tall so their headings sit a screen apart and two never share one",
+      "widths": [1440],
+      "from": "consistency",
+      "ids": ["one-heading"],
+      "wheres": [
+        "section#projects > div.wrap > div.work-heading.build-content > h2 \"Selected work.\""
+      ]
+    },
+    {
+      "check": "container-edges",
+      "where": "section#top > div.wrap \"01Personal portfolioHEY THERE! I'M Sanju\"",
+      "msg": "the hero's .wrap holds 4 children, 0 of them .hero-text: one .hero-text and at most one strip (SR-6)",
+      "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+      "widths": [1440],
+      "from": "consistency",
+      "ids": ["container-edges"],
+      "wheres": [
+        "section#top > div.wrap \"01Personal portfolioHEY THERE! I'M Sanju\""
+      ]
+    },
+    {
+      "check": "container-edges",
+      "where": "article#work-aetherius > div.project-copy > div.project-meta > span:nth-of-type(1) \"01 / 03\"",
+      "msg": "4 text blocks start on a left line at x 960, 880px from the container's left: text starts on the container's left, or on one split line (x 623, 732, 841) (also \"Aetherius\", \"A Git-backed Markdown workspace \", \"React\") (SR-6)",
+      "fix": "start the text on the container's left, or on the one split line every split shares",
+      "widths": [1440],
+      "from": "consistency",
+      "ids": ["container-edges"],
+      "wheres": [
+        "article#work-aetherius > div.project-copy > div.project-meta > span:nth-of-type(1) \"01 / 03\""
+      ]
+    },
+    {
+      "check": "row-lines",
+      "where": "div#toolkit > div.tech-window \"Next.js+Swift+TypeScript+Flutter+Node.js\"",
+      "msg": "a clipped carousel: its window runs 222-1360px, not on the container at 80-1360px; 1 item cut at rest (SR-7)",
+      "fix": "show every item inside the container, or stack them: no sideways scroller, no half-cut carousel",
+      "widths": [1440],
+      "from": "consistency",
+      "ids": ["row-lines"],
+      "wheres": [
+        "div#toolkit > div.tech-window \"Next.js+Swift+TypeScript+Flutter+Node.js\""
+      ]
+    },
+    {
+      "check": "split-pair",
+      "where": "article#work-aetherius \"01 / 03In progressAetheriusA Git-backed \"",
+      "msg": "the split's left column starts with a picture or a box, not text: text left, the visual right, on every split (SR-8)",
+      "fix": "put the text in the left column and the visual in the right, on every split",
+      "widths": [1440],
+      "from": "consistency",
+      "ids": ["split-pair"],
+      "wheres": [
+        "article#work-aetherius \"01 / 03In progressAetheriusA Git-backed \""
+      ]
+    },
+    {
+      "check": "scroll-reveal",
+      "where": "section#projects \"02 Projects / index Selected work. Aethe\"",
+      "msg": "starts \"build-resolve\" (0.3 s) the moment it is scrolled into view (an IntersectionObserver) on div.work-heading.build-content",
+      "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+      "widths": [390],
+      "from": "consistency",
+      "ids": ["scroll-reveal"],
+      "wheres": [
+        "section#projects \"02 Projects / index Selected work. Aethe\""
+      ]
+    },
+    {
+      "check": "screen-height",
+      "where": "#projects section.section.build-section \"02Projects / indexSelected work.\"",
+      "msg": "903px, 1.07 screens; a section is exactly one or two (--h), or on a phone at least one that its content fills",
+      "fix": "make the section exactly one or two screens (--h: 1 or 2)",
+      "widths": [390],
+      "from": "layout",
+      "ids": ["screen-height"],
+      "wheres": [
+        "#projects section.section.build-section \"02Projects / indexSelected work.\""
+      ]
+    },
+    {
+      "check": "screen-height",
+      "where": "#about section.section.build-section \"03About meHey, I'm Sanju.I'm a f\"",
+      "msg": "895px, 1.06 screens; a section is exactly one or two (--h), or on a phone at least one that its content fills",
+      "fix": "make the section exactly one or two screens (--h: 1 or 2)",
+      "widths": [390],
+      "from": "layout",
+      "ids": ["screen-height"],
+      "wheres": [
+        "#about section.section.build-section \"03About meHey, I'm Sanju.I'm a f\""
+      ]
+    }
+  ],
+  "waived": [
+    {
+      "check": "motion-layer",
+      "where": "html[data-motion]",
+      "msg": "the page marks <html data-motion> but motion.css is not loaded: buttons, links, cards and photos answer nothing on hover",
+      "fix": "link assets/motion/motion.css after cards.css and keep data-motion on <html> (both, or neither)",
+      "widths": [1440],
+      "from": "consistency",
+      "ids": ["motion-layer"],
+      "wheres": ["html[data-motion]"],
+      "reason": "The unchanged TasteSkill motion.css is imported by app/globals.css and bundled into the Next stylesheet; the link-name heuristic does not recognize bundled CSS. Hover behavior is verified in Chrome."
+    },
+    {
+      "check": "hidden-content",
+      "where": "article#work-mara > div.project-copy > div.project-meta > span:nth-of-type(1) \"02 / 03\"",
+      "msg": "with reduced motion asked for 10 lines stay hidden on screen 2, 0.7 s after it was scrolled to (visibility hidden): \"Prototype\", \"Python\", \"CTranslate2\": the page shows it only when a script reveals it",
+      "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+      "widths": [1440],
+      "from": "consistency",
+      "ids": ["hidden-content"],
+      "wheres": [
+        "article#work-mara > div.project-copy > div.project-meta > span:nth-of-type(1) \"02 / 03\""
+      ],
+      "reason": "This is an inactive tab panel, not unrevealed content. Reduced motion leaves the project tabs fully functional; all three panels were selected and checked in reduced-motion Chrome. No-JS exposes them all."
+    },
+    {
+      "check": "sparse",
+      "where": "#projects section.section.build-section \"02Projects / indexSelected work.\"",
+      "msg": "its content fills 4% of its screen; merge it or give it its visual (0.55 is the aim)",
+      "fix": "fill the section or make it a screen shorter",
+      "widths": [1440, 390],
+      "from": "layout",
+      "ids": ["sparse"],
+      "wheres": [
+        "#projects section.section.build-section \"02Projects / indexSelected work.\""
+      ],
+      "reason": "The layout probe measures masked blueprint children before scroll entry. The hydrated section is inspected in Playwright screenshots and retains exact dimensions; scroll assembly is explicitly required by the user."
+    },
+    {
+      "check": "sparse",
+      "where": "#about section.section.build-section \"03About meHey, I'm Sanju.I'm a f\"",
+      "msg": "its content fills 2% of its screen; merge it or give it its visual (0.55 is the aim)",
+      "fix": "fill the section or make it a screen shorter",
+      "widths": [1440, 390],
+      "from": "layout",
+      "ids": ["sparse"],
+      "wheres": [
+        "#about section.section.build-section \"03About meHey, I'm Sanju.I'm a f\""
+      ],
+      "reason": "The layout probe measures masked blueprint children before scroll entry. The hydrated section is inspected in Playwright screenshots and retains exact dimensions; scroll assembly is explicitly required by the user."
+    },
+    {
+      "check": "sparse",
+      "where": "#contact section.section.build-section \"04ContactWanna Chat?+I'm always \"",
+      "msg": "its content fills 4% of its screen; merge it or give it its visual (0.55 is the aim)",
+      "fix": "fill the section or make it a screen shorter",
+      "widths": [1440, 390],
+      "from": "layout",
+      "ids": ["sparse"],
+      "wheres": [
+        "#contact section.section.build-section \"04ContactWanna Chat?+I'm always \""
+      ],
+      "reason": "The layout probe measures masked blueprint children before scroll entry. The hydrated section is inspected in Playwright screenshots and retains exact dimensions; scroll assembly is explicitly required by the user."
+    }
+  ],
+  "warnings": [
+    {
+      "check": "scroll-linked",
+      "where": "div#toolkit > div.tech-window > div.tech-strip \"Next.js + Swift + TypeScript + Flutter +\"",
+      "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: scroll())",
+      "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+      "widths": [1440, 390],
+      "from": "consistency"
+    },
+    {
+      "check": "no-visual",
+      "where": "section#about \"Hey, I'm Sanju.\"",
+      "msg": "pictures, effects and mocks cover 20% of this section; a feature section needs a visual (about 25% or more)",
+      "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+      "widths": [1440, 390],
+      "from": "consistency"
+    },
+    {
+      "check": "copy-actions",
+      "where": "(the page)",
+      "msg": "the main action \"View projects\" does not read word for word the same in the closing section",
+      "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close",
+      "widths": [1440],
+      "from": "consistency"
+    },
+    {
+      "check": "col-edge",
+      "where": "section#top > div.wrap > div.hero-bottom.build-content > div.hero-intro \"Building fast, responsive web applicatio\"",
+      "msg": "the second column starts at 4 places: 732px (section#top), 768px (section#contact), 940px (section#about), 960px (section#projects)",
+      "fix": "start the second column of every split on the same one or two grid columns",
+      "widths": [1440],
+      "from": "consistency"
+    },
+    {
+      "check": "section-gaps",
+      "where": "section#top / section#projects",
+      "msg": "uneven space at the edge of a band: 76px outside its edge, 122px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+      "fix": "use one gap between sections (all within 25% of each other)",
+      "widths": [1440, 390],
+      "from": "consistency"
+    },
+    {
+      "check": "section-gaps",
+      "where": "section#projects / section#about",
+      "msg": "uneven space at the edge of a band: 125px outside its edge, 72px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+      "fix": "use one gap between sections (all within 25% of each other)",
+      "widths": [1440],
+      "from": "consistency"
+    },
+    {
+      "check": "nav-labels",
+      "where": "header.nav.site-header > div.wrap.header-inner > nav > a:nth-of-type(1) \"Projects\"",
+      "msg": "\"Projects\" opens a section headed \"Selected work.\"",
+      "fix": "name each nav link after the heading of the section it opens",
+      "widths": [1440],
+      "from": "consistency"
+    },
+    {
+      "check": "nav-labels",
+      "where": "header.nav.site-header > div.wrap.header-inner > nav > a:nth-of-type(3) \"Contact\"",
+      "msg": "\"Contact\" opens a section headed \"Wanna Chat?\"",
+      "fix": "name each nav link after the heading of the section it opens",
+      "widths": [1440],
+      "from": "consistency"
+    },
+    {
+      "check": "copy-length",
+      "where": "section#projects \"Selected work.\"",
+      "msg": "1 section over 90 words a screen outside the UI mocks (\"Selected work.\" 96); 51 words a screen across the page (202 words in 4 screens): a tech page says it in about 80 or fewer",
+      "fix": "cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences",
+      "widths": [1440],
+      "from": "consistency"
+    },
+    {
+      "check": "nav-current",
+      "where": "header.nav.site-header",
+      "msg": "the nav stays on screen with 3 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
+      "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls",
+      "widths": [1440, 390],
+      "from": "consistency"
+    },
+    {
+      "check": "cut-text",
+      "where": "div.tech-window > div.tech-strip > span.tech-repeat:nth-of-type(1) > span:nth-of-type(3) \"TypeScript +\"",
+      "msg": "cut 32px at the right by the overflow of div#toolkit > div.tech-window (caught mid-way through a scroll-linked animation)",
+      "fix": "give the text room: no overflow clipping a line, no line past its box",
+      "widths": [390],
+      "from": "consistency"
+    },
+    {
+      "check": "collide",
+      "where": "div#toolkit > span.toolkit-label \"Working with\"",
+      "msg": "the words \"Working with\" run out of their section into the next one (section#projects): the section is shorter than what it holds",
+      "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)",
+      "widths": [320],
+      "from": "consistency"
+    },
+    {
+      "check": "copy-exclaim",
+      "msg": "1 line with an exclamation mark",
+      "fix": "end on a full stop: copy.md bans exclamation marks (references/copy-tells.md)",
+      "widths": [],
+      "from": "copy",
+      "where": "copy x1: \"HEY THERE! I'M Sanju\"",
+      "exact": false
+    },
+    {
+      "check": "copy-cast",
+      "msg": "default-cast names: Mara",
+      "fix": "person names come only from the brief; a mock's names fit its locale and are not the names every model picks (references/copy-tells.md)",
+      "widths": [],
+      "from": "copy",
+      "where": "copy x1: \"Mara\"",
+      "exact": false
+    }
+  ]
+}

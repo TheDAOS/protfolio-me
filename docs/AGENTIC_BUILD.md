@@ -1,37 +1,38 @@
 # Agentic build UI
 
-The portfolio remains Next.js App Router, React, TypeScript and Tailwind with the existing Geist fonts, Lottie cat, native scroll-driven technology strip (and Firefox fallback), metadata, crawler routes and Vercel integrations. No animation runtime was added. Playwright is a development-only acceptance-test dependency.
+Rebuilt after the user's rejection of the first design. Next.js App Router, React, TypeScript and Tailwind remain. Chivo/Chivo Mono, signal red/black, a white project stage and four chapters replace the previous design. Original portfolio facts, assets, cat animation, technology strip, SEO and Vercel integrations remain.
 
 ## Source map
 
-- `app/portfolio-data.mjs`: verbatim portfolio copy, original projects/statuses/stacks, images and external links.
-- `app/lib/agentic-build/config.mjs`: all timing tokens, observer margin, velocity threshold and `hud` toggle. CSS variables and the early bootstrap are generated here.
-- `app/lib/agentic-build/engine.mjs`: one shared IntersectionObserver observing all five sections, one-time state transitions, scroll velocity bypass, focus reveal, live reduced-motion handling and cleanup.
-- `app/lib/agentic-build/components.tsx`: reusable `BuildSection`/`BuildWorkspace`, decorative overlays and the optional live status HUD.
-- `app/page.tsx`: dark editorial sections, retained cat and technology strip, status filters, contact actions and navigation.
-- `app/globals.css`: geometry, responsive layouts, compositor-only assembly keyframes, media reveals, crosshairs, interaction crossfades and accessibility fallbacks.
-- `tests/fixtures/portfolio-baseline.json`: independently extracted original content, asset hashes, links and SEO values from `38aa279`.
-- `scripts/browser-smoke.mjs`: production browser acceptance checks and screenshots.
+- `app/portfolio-data.mjs`: unchanged original copy, project statuses/stacks, assets and external links.
+- `app/lib/agentic-build/config.mjs`: timing tokens, observer margin, velocity threshold and `hud` toggle; generates CSS variables and early bootstrap.
+- `app/lib/agentic-build/engine.mjs`: one observer, state transitions, velocity bypass, focus reveal, reduced motion, stalled-observer fallback and cleanup.
+- `app/lib/agentic-build/components.tsx`: `BuildSection`, structural overlays and status updates.
+- `app/page.tsx`: four chapters, fixed-geometry project tabs, URL/keyboard behavior, cat pause control and original contact actions.
+- `app/globals.css`: responsive geometry, native assembly, small crosshair/hover responses and failure/print fallbacks.
+- `public/taste/`: unmodified TasteSkill system/motion CSS and licence. No new animation runtime.
+- `tests/fixtures/portfolio-baseline.json`: independent content/asset/SEO baseline from `38aa279`.
+- `scripts/browser-smoke.mjs`: production browser checks; `docs/audits/rebuild-verification.md`: results and skill audit limitations.
 
-## Pacing and behavior
+## Timing and controls
 
-The real content is server-rendered at its final dimensions. The bootstrap enables visual masking before paint only when motion is allowed. Without JavaScript the page remains readable; a delayed/failed client bundle fails open after 1800ms. The hero starts its CSS reveal on first paint, independently of React startup.
+All duration and velocity tokens live in `app/lib/agentic-build/config.mjs`. Total assembly: **600ms**. Frame: **120ms**. Scan: **300ms**. Content: **260ms**, starting after **160ms**, staggered by **55ms** for up to three offsets. The latest item settles at **585ms**. Overlay fades during the last **150ms**. CSS assigns the group offsets through `--build-index`; keep `contentDelayMs + contentMs + 3 × staggerMs <= totalMs` when tuning.
 
-Each section moves from blueprint to assembling to hydrated. Hairlines draw for 120ms; the scan lasts 300ms. Text reveals in three clip steps over 260ms after a 160ms delay. Cards stagger by 55ms, capped at three items, finishing by 530ms. Blueprint chrome dissolves over the last 150ms of the 600ms lifecycle. Hydrated targets are unobserved and never replay. Keep content delay + content duration + maximum stagger below total duration when tuning.
+Real content is server-rendered at final dimensions. The pre-paint bootstrap enables masking only when motion is allowed. The hero's CSS assembly starts immediately. Without JavaScript, content stays readable and all projects stack. Blocked/delayed client code fails open after **1800ms**. An observer that never delivers its initial entries also fails open after **1800ms**; there is no polling loop.
 
-The observer uses `0px 0px -12% 0px`. Scroll speeds at or above 1.5 CSS px/ms bypass choreography for newly intersected and currently assembling sections, with a 160ms velocity window. Keyboard focus immediately reveals its containing section. Reduced-motion changes hydrate all content and stop the cat and technology strip. Cleanup disconnects observation and removes listeners/timers.
+One IntersectionObserver uses `rootMargin: "0px 0px -12% 0px"`. Hydrated sections are unobserved and do not replay. Scroll velocity at or above **1.5px/ms** bypasses intermediate animation for **160ms**; an in-flight assembly also completes immediately. Keyboard focus reveals its section. Reduced motion hydrates everything and stops assembly, scanlines, the cat and technology strip; toggling it during a session also works. Cleanup removes listeners, timers and observation.
 
-Project status filters use native `document.startViewTransition`, synchronously commit the new filter, and flash the grid frame for 160ms. Browsers without that API update immediately with the same frame flash. Native snapshot geometry animation is disabled; only opacity crossfades. Critical content never depends on hover. Mara and UP77 stay non-linking private cards. No modal or drawer was added.
+Project tabs share a grid cell so the largest original panel reserves the stage dimensions. Tabs support arrows/Home/End, semantic tab roles, selected state, polite announcements and `?project=mara` / `?project=up77` deep links. View Transitions commit synchronously, crossfade the stage and flash its frame for **160ms**; the no-API fallback updates directly and uses native frame/clip animation. Rapid requests cancel older transitions and guard against stale commits. Reduced motion switches directly. Aetherius links to its real GitHub repository; Mara and UP77 remain private.
 
-The HUD reserves a fixed box so changing status text cannot cause layout shifts. It is hidden at mobile widths and with reduced motion; set `buildAnimationConfig.hud` to `false` to omit it entirely. The optional ghost reticle was deliberately omitted, so there is no reticle toggle or pointer-tracking loop.
+Set `buildAnimationConfig.hud = false` to omit the inline header status. Its geometry is reserved, including its fixed-position dot, and it is hidden on mobile. No ghost reticle was added, so there is no reticle toggle or pointer tracking loop. No modal, drawer, chat box or prompt UI was introduced.
 
 ## Content decisions
 
-MY WORK now targets `#projects`. The old RESUME button had no URL or asset; Request résumé opens an email request to the existing contact address. No résumé or employment history was invented. All public assets remain byte-identical, including the three project images, cat JSON, social card and unused starter SVGs. Original metadata and structured data remain semantically identical.
+The formerly inert MY WORK action now links to `#projects`. The original résumé control had no file or URL: Request résumé opens an email request to the existing address. No experience, résumé or project was invented. Existing public assets remain byte-identical; original SEO/JSON-LD remain intact, with additive page-kind/theme metadata. All original copy remains in the data module and rendered page.
 
 ## Verification
 
-Final local Chrome acceptance run (2026-11-29): CLS **0** at 375, 768 and 1440px. Hero fully readable by **670ms, 655ms and 656ms** after first contentful paint respectively. One assembly observer at every width; native filtering, rapid switching and fallback filtering passed. Eleven deterministic tests passed. Complete browser results are in `docs/audits/agentic-build-browser-results.json`; screenshots remain in `/tmp/portfolio-agentic-qa/`.
+Run against the production build:
 
 ```sh
 npm run lint
@@ -41,12 +42,10 @@ npm run build
 ./scripts/smoke.sh
 ./scripts/lint-architecture.sh
 npm run start -- --hostname 127.0.0.1 --port 34174
-# In another terminal:
+# Another terminal:
 npm run test:browser
 ```
 
-The browser check uses installed Google Chrome by default. `PLAYWRIGHT_CHANNEL`, `PORTFOLIO_TEST_URL` and `PORTFOLIO_QA_DIR` can override the browser channel, running production server URL and screenshot destination. Default artifacts are in `/tmp/portfolio-agentic-qa/`. This is a headless `--smoke` check, not a deployment.
+`PLAYWRIGHT_CHANNEL`, `PORTFOLIO_TEST_URL`, `PORTFOLIO_QA_DIR` override installed Chrome, the URL and artifacts. Default screenshots/results: `/tmp/portfolio-rebuild-qa/`. The browser suite measures CLS and all hero content becoming readable, verifies 375/768/1024/1440px, unchanged geometry, one observer, all original links, assets and local routes, native/fallback/rapid tab switching, keyboard/URL/deep links, slow/fast scroll, no replay, reduced-motion changes, cat pause, no JavaScript and client/observer failures. No email is sent.
 
-Coverage: 375/768/1440px layouts, all content and link destinations, unchanged section dimensions, CLS, hero readability, one assembly observer, slow/fast scrolling, no replay, both filter paths and rapid switching, keyboard skip navigation, reduced motion (including changing the preference while open), stopped cat, no JavaScript, failed client bundles, missing IntersectionObserver, SEO, every public asset and crawler routes.
-
-External URL checks: CoinSwitch, GitHub profile, Aetherius and Mastodon returned HTTP 200. LinkedIn returned HTTP 999 to the automated client; its original URL is unchanged. Mail actions are checked as links without sending email. Existing Vercel telemetry is retained and is served by the hosting integration, not the local Next server.
+See the rebuild verification report for the exact final results, requested skill usage, screenshots, open TasteSkill findings and external-link limitations. These are local checks, not a deployment or a claim of user visual approval.

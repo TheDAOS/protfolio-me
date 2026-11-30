@@ -2,21 +2,22 @@
 
 Sanju's portfolio: Next.js 16 App Router, React 19, TypeScript and Tailwind 4. Repository: `TheDAOS/protfolio-me`.
 
-## Current branch and scope
+## Branch and scope
 
-`feat/agentic-build-ui`, created from fetched default branch `origin/main` at `38aa279` on 2026-11-29. The requested redesign replaces the bright neo-brutalist styling with a dark editorial interface assembled on scroll. Work is local; no push or deployment is authorized.
+`feat/agentic-build-ui`, originally created from fetched `origin/main` at `38aa279` on 2026-11-29. The user rejected the first visual implementation and requested a complete rebuild with TasteSkill, Awesome Design MD, Web Interface Guidelines and Playwright CLI. The rebuilt design uses Chivo, signal red/black, a white project stage, and four chapters. Work is local; no push or deployment is authorized.
 
 ## Behavior
 
-- Five sections use a shared 600ms blueprint → assembling → hydrated engine with one IntersectionObserver, immediate hero, 55ms card stagger, fast-scroll bypass, focus reveal, reduced-motion support and failure-safe readable HTML.
-- Native project status filters have View Transition crossfades and a 160ms frame flash, with a no-API fallback. The optional status HUD is hidden on mobile; no ghost reticle or chat UI is present.
-- Aetherius and UP77 retain In progress status; Mara remains a Prototype. Aetherius alone links to its public repository. Original descriptions, stacks and image framing/content are retained.
-- The Lottie cat and scroll-driven technology strip remain animated, with reduced-motion support. All original assets and SEO/structured data are preserved, along with Vercel Analytics/Speed Insights.
-- MY WORK links to #projects. The old résumé button had no destination or file; Request résumé now composes an email request to the existing contact address.
-- Content baseline: `docs/audits/agentic-build-content.md` and `tests/fixtures/portfolio-baseline.json`. Architecture, tuning, verification and limitations: `docs/AGENTIC_BUILD.md`.
+- One 600ms assembly engine, one IntersectionObserver, immediate hero, 55ms stagger, fast-scroll bypass, focus reveal, reduced motion and failure-safe content.
+- Three project tabs share fixed geometry and use View Transitions, a 160ms frame flash, fallback animation, keyboard navigation, URL state and rapid-switch protection. All original project data and images are retained.
+- About contains the original animated cat with Pause/Play. The original technology strip and its Firefox fallback remain. Reduced motion stops both.
+- Status is inline in the header and hidden on mobile. No ghost reticle or fake chat.
+- Original links, assets, SEO, structured data and Vercel integrations remain. Request résumé composes an email request; no résumé file existed in the baseline.
 
-## Verification tooling
+## Verification
 
-`npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `./scripts/smoke.sh`, `./scripts/lint-architecture.sh`, and `npm run test:browser` against a running production server. Browser tests use installed Chrome at 375/768/1440px and cover layout shifts, motion, navigation, filters, image/routes/content/SEO, and progressive enhancement. Screenshot/results artifacts default to `/tmp/portfolio-agentic-qa/`.
+See `docs/audits/rebuild-verification.md` and `docs/AGENTIC_BUILD.md`. Deterministic tests cover original data/assets/SEO, engine state/cleanup/failure paths and technology fallback. Production browser checks cover 375/768/1024/1440px, zero layout shift, hero timing, project transitions/keyboard/URL/deep links, reduced motion, no JavaScript, blocked client bundles, fast scrolling and all local routes/assets.
 
-Google build-time fonts can require network access. Existing Vercel telemetry runs through the hosting integration. LinkedIn rejects automated URL checks (HTTP 999); the original address is unchanged. No email was sent. Dependency installation reported zero npm vulnerabilities.
+Use `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `./scripts/smoke.sh`, `./scripts/lint-architecture.sh`; run `npm run test:browser` against production at port 34174. Artifacts default to `/tmp/portfolio-rebuild-qa/`. Final visual evidence also uses the Playwright CLI and TasteSkill's own browser checkers.
+
+Google fonts are fetched at build time. Vercel telemetry endpoints return 404 on local Next and are preserved for hosting. LinkedIn rejected the earlier automated link check with HTTP 999; the original URL is retained. No email sent.

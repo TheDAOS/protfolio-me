@@ -1,6 +1,6 @@
 # Software portfolio — component assembly plan
 
-Status: first project-card milestone implemented and verified locally on `feat/agentic-build-ui` from `5b4dcb0`. Page-wide rollout remains the next milestone.
+Status: the user approved the project-card pilot at `2e5ef00` and requested continuation. All four sections now use component construction on `feat/agentic-build-ui`; see `docs/audits/full-component-build.md` for page-wide verification.
 
 ## Problem and acceptance target
 
@@ -66,10 +66,14 @@ After the representative shot passes inspection, map the proven operations to th
 - [x] Implement and test task scheduling and component operations.
 - [x] Integrate the representative real project panel.
 - [x] Record normal and label-hidden sequences, inspect intermediate frames, and verify technical guardrails.
-- [ ] Expand the proven operations to the other sections.
+- [x] Expand the proven operations to the other sections.
 - [x] Finish regression checks and record the first milestone handoff.
-- [ ] Repeat visual and regression checks after the page-wide rollout.
+- [x] Repeat visual and regression checks after the page-wide rollout.
 
 ## First milestone evidence
 
 See `docs/audits/component-build.md`. The new project recipe has no clip-path masks; its surface and whole-image grip stay aligned with their worker, while individual copy fragments and chips compose independently. All 22 unit tests, production build, lint/type checks, existing browser/motion checks and new component checks passed. CLS is zero at all four target sizes. The recording is `/home/iris/Videos/Portfolio/component-assembly-project-preview-60fps.mp4`. Labels-hidden keyframe inspection shows distinct construction stages; this is a reviewable first milestone, not a claim of user visual approval or completed page-wide migration.
+
+## Page-wide continuation
+
+The user’s “Yes looks good continue” approves the project pilot and authorizes expansion. The shared renderer preserves its operations. Hero now constructs text, button surfaces/labels/icons and individual technology items; About places its original companion after its surface; Contact builds social rows, names/handles, email and footer separately. The old mask planner and unused styles/tokens are removed. Current source map and tuning are in `docs/AGENTIC_BUILD.md`.

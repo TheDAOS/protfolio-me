@@ -4,19 +4,19 @@ Sanju's portfolio: Next.js 16 App Router, React 19, TypeScript and Tailwind 4. R
 
 ## Branch and scope
 
-`feat/agentic-build-ui`, originally created from fetched `origin/main` at `38aa279` on 2026-11-29. The user rejected the first visual implementation and requested a complete rebuild with TasteSkill, Awesome Design MD, Web Interface Guidelines and Playwright CLI. The rebuilt design uses Chivo, signal red/black, a white project stage, and four chapters. The eight-second cursor version was pushed with explicit approval at `5b4dcb0`. The user rejected its generic swipe choreography and requested a written plan and implementation start. The new project-card component-construction milestone is local; no deployment has been performed.
+`feat/agentic-build-ui`, originally created from fetched `origin/main` at `38aa279` on 2026-11-29. The user rejected the first visual implementation and requested a complete rebuild with TasteSkill, Awesome Design MD, Web Interface Guidelines and Playwright CLI. The rebuilt design uses Chivo, signal red/black, a white project stage, and four chapters. The eight-second cursor version was pushed with explicit approval at `5b4dcb0`. The user rejected its generic swipe choreography and requested a written plan and implementation start. The user approved the project-card pilot and requested continuation. All four sections now use component construction; the rollout remains local, with no deployment performed.
 
 ## Behavior
 
 - One 8000ms assembly engine, one IntersectionObserver, immediate hero, 220ms stagger, fast-scroll bypass, focus reveal, reduced motion and failure-safe content.
 - Three project tabs share fixed geometry and use View Transitions, a 160ms frame flash, fallback animation, keyboard navigation, URL state and rapid-switch protection. All original project data and images are retained.
 - About contains the original animated cat with Pause/Play. The original technology strip and its Firefox fallback remain. Reduced motion stops both.
-- Status is inline in the header and hidden on mobile. The project stage now uses dependency-scheduled component construction: surface expansion, whole-image placement, separate text fragments, individual chips and source-action assembly. Other sections retain the previous cursor reveal pending the page-wide milestone in `docs/COMPONENT_ASSEMBLY_PLAN.md`. Finish animation reveals everything immediately. No fake chat.
+- Status is inline in the header and hidden on mobile. The project stage now uses dependency-scheduled component construction: surface expansion, whole-image placement, separate text fragments, individual chips and source-action assembly. Hero, About and Contact now have their own dependency recipes for text/actions/technologies, companion placement and individual social rows. The rejected swipe engine has been removed. Finish animation reveals everything immediately. No fake chat.
 - Original links, assets, SEO, structured data and Vercel integrations remain. Request résumé composes an email request; no résumé file existed in the baseline.
 
 ## Verification
 
-See `docs/COMPONENT_ASSEMBLY_PLAN.md`, `docs/audits/component-build.md`, `docs/audits/task-build.md`, `docs/audits/parallel-build.md`, `docs/audits/rebuild-verification.md` and `docs/AGENTIC_BUILD.md`. Deterministic tests cover original data/assets/SEO, engine state/cleanup/failure paths and technology fallback. Production browser checks cover 375/768/1024/1440px, zero layout shift, hero timing, project transitions/keyboard/URL/deep links, reduced motion, no JavaScript, blocked client bundles, fast scrolling and all local routes/assets.
+See `docs/audits/full-component-build.md`, `docs/COMPONENT_ASSEMBLY_PLAN.md`, `docs/audits/component-build.md`, `docs/audits/task-build.md`, `docs/audits/parallel-build.md`, `docs/audits/rebuild-verification.md` and `docs/AGENTIC_BUILD.md`. Deterministic tests cover original data/assets/SEO, engine state/cleanup/failure paths and technology fallback. Production browser checks cover 375/768/1024/1440px, zero layout shift, hero timing, project transitions/keyboard/URL/deep links, reduced motion, no JavaScript, blocked client bundles, fast scrolling and all local routes/assets.
 
 Use `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `./scripts/smoke.sh`, `./scripts/lint-architecture.sh`; run `npm run test:browser` against production at port 34174. Artifacts default to `/tmp/portfolio-rebuild-qa/`. Final visual evidence also uses the Playwright CLI and TasteSkill's own browser checkers.
 

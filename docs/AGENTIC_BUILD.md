@@ -14,21 +14,26 @@ Rebuilt after the user's rejection of the first design. Next.js App Router, Reac
 - `tests/fixtures/portfolio-baseline.json`: independent content/asset/SEO baseline from `38aa279`.
 - `scripts/browser-smoke.mjs`: production browser checks; `docs/audits/rebuild-verification.md`: results and skill audit limitations.
 
-## Component-construction milestone
+## Component construction
 
-The user rejected the generic cursor wipe. The current first milestone uses `project-build.mjs` and `task-graph.mjs` for the active project panel. These use transform/opacity operations on separate real DOM parts rather than clip-path masks. Media waits for its layout slot, copy is composed in independent fragments, technology chips attach individually, and the source action waits for media and copy. Task durations are the `component*` tokens in `config.mjs`. `npm run test:components` checks actual object contact, dependency handoff, separate copy staging, absence of wipes, interruption and zero CLS.
+The approved project pilot now supplies the shared renderer for all four sections. The rejected mask engine has been removed.
 
-The hero, About and Contact remain on the previous engine below. The migration plan is `docs/COMPONENT_ASSEMBLY_PLAN.md`; initial evidence is `docs/audits/component-build.md`. This first milestone is not a claim that the page-wide migration is complete.
+- `task-graph.mjs`: validates explicit dependencies, serializes each worker's jobs and allows unrelated jobs to overlap.
+- `section-scenes.mjs`: maps real DOM parts and defines distinct hero, About and Contact recipes. Hero composes its name, role, copy, button surfaces/labels/icons and individual technologies. About builds a companion surface before placing the original cat, then attaches its pause control. Contact places each social row before its name/handle and assembles email/footer actions separately.
+- `project-tasks.mjs`: preserves the approved project recipe and its short interaction pass.
+- `component-build.mjs`: measures final geometry once, then runs rails, surface expansion, whole-object media placement, text chunks, individual chips, controls and rows on one native Web Animations timeline. Cursor contact follows the surface edge and media grip. Cleanup cancels every actual-part and decorative animation together.
+
+`npm run test:components` checks project contact and handoffs. `npm run test:assembly` checks the remaining recipes in a real browser, including delayed child labels, mirrored technology copies, companion grip, individual social rows and zero CLS. No construction recipe uses clip-path masks. Mobile fallback content also uses transform/opacity.
 
 ## Timing and controls
 
-All timing and velocity tokens live in `app/lib/agentic-build/config.mjs`. Desktop assembly lasts **8000ms**, at the user's request for workers that visibly perform longer tasks. `parallel-build.mjs` now owns the actual content reveal, not merely a decorative cursor layer. Each `[data-build-role]` element has exactly one worker. Nested targets are avoided so a parent cannot hide an already-completed child.
+All durations, travel distances, media scale and velocity tokens live in `app/lib/agentic-build/config.mjs`. Desktop assembly lasts **8000ms**, with three workers performing distinct, dependency-scheduled tasks. Adjust `component*Ms` for individual operations; each recipe fits inside `totalMs` with a hold and exit budget. Recipes own task order in `section-scenes.mjs` and `project-tasks.mjs`.
 
-Three workers operate simultaneously: layout, type, and media/controls. Every task approaches its real element, drags a frame from its upper-left to lower-right corner, returns to the content's left edge, reveals the real DOM behind a moving tool edge, then pauses with a completion label. Frame, cursor and content use identical easing samples and one document-timeline start time. The task slot scales to each worker's target count; there are no arbitrary roaming waypoints or duplicate assignments. Workers remain through the last completion pause and fade during the final **400ms**. Labels stay within the section's horizontal bounds.
+The hero starts immediately: its name resolves first, followed by role/copy, buttons and technology items. Its technology strip temporarily rests at its starting position so workers place stable targets; native scroll motion and the existing Firefox fallback resume when assembly ends. All repeated strip copies share their corresponding item's animation, preserving continuous scrolling after completion.
 
-Only transform, opacity and clip-path animate. Bounds are measured once and document layout never changes. There is no per-frame JavaScript loop for the workers. The scene clears on completion, resize, fast scroll, focus, reduced motion, unmount, or the desktop **Finish animation** button. That button reveals all remaining sections immediately. Rapid project changes replace the previous scene. A **1600ms** interaction pass checks the newly selected project without hiding already-readable copy or delaying selection.
+Only transform and opacity animate during component construction. Bounds are measured once; no per-frame JavaScript or React updates drive the workers. Scenes clear on completion, resize, fast scroll, focus, reduced motion, unmount, or the desktop **Finish animation** button. That button reveals all remaining sections immediately. Rapid project changes replace the previous scene. A **1600ms** interaction pass checks the selected project without hiding already-readable copy or delaying selection.
 
-The hero starts immediately. On desktop, its first batch (name, role, intro) resolves around 3.2 seconds, and its second batch (company, toolkit, actions) around 6.55 seconds. This explicitly supersedes the earlier two-second readability target in response to the latest user correction. Mobile/touch retains the continuous CSS content reveal at approximately **2080ms**, without cursors. Reduced motion and focus remain immediate. All content remains server-rendered at final dimensions. No JavaScript means readable HTML and stacked projects. A blocked client bundle or stalled observer fails open after **1800ms**.
+Mobile/touch retains the simpler CSS reveal without cursors. Reduced motion and focus remain immediate. All content stays server-rendered at final dimensions. No JavaScript means readable HTML and stacked projects. A blocked client bundle or stalled observer fails open after **1800ms**. The user's longer-build request supersedes the original sub-700ms completion target.
 
 One IntersectionObserver uses `rootMargin: "0px 0px -12% 0px"`. Hydrated sections are unobserved and do not replay. Scroll velocity at or above **1.5px/ms** bypasses intermediate animation for **160ms**; an in-flight assembly also completes immediately. Keyboard focus reveals its section. Reduced motion hydrates everything and stops assembly, scanlines, the cat and technology strip; toggling it during a session also works. Cleanup removes listeners, timers and observation.
 
@@ -54,11 +59,13 @@ npm run build
 npm run start -- --hostname 127.0.0.1 --port 34174
 # Another terminal:
 npm run test:browser
-node scripts/parallel-build-smoke.mjs
+npm run test:motion
+npm run test:components
+npm run test:assembly
 ```
 
 `PLAYWRIGHT_CHANNEL`, `PORTFOLIO_TEST_URL`, `PORTFOLIO_QA_DIR` override installed Chrome, the URL and artifacts. Default screenshots/results: `/tmp/portfolio-rebuild-qa/`. The browser suite measures CLS and all hero content becoming readable, verifies 375/768/1024/1440px, unchanged geometry, one observer, all original links, assets and local routes, native/fallback/rapid tab switching, keyboard/URL/deep links, slow/fast scroll, no replay, reduced-motion changes, cat pause, no JavaScript and client/observer failures. No email is sent.
 
 See the rebuild verification report for the exact final results, requested skill usage, screenshots, open TasteSkill findings and external-link limitations. These are local checks, not a deployment or a claim of user visual approval.
 
-Latest motion verification: `docs/audits/task-build.md`. Earlier reports describe historical versions, including the rejected 3600ms decorative cursor sequence.
+Latest page-wide verification: `docs/audits/full-component-build.md`. The plan and user-approved project pilot are recorded in `docs/COMPONENT_ASSEMBLY_PLAN.md`. Earlier reports describe historical versions, including the rejected decorative cursor and swipe sequences.

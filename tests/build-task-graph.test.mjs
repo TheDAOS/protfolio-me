@@ -60,7 +60,7 @@ test("invalid graphs fail explicitly rather than leaving invisible content", () 
 
 test("real project recipes cover all parts and fit the section lifecycle", async () => {
   const { projectBuildTasks } =
-    await import("../app/lib/agentic-build/project-build.mjs");
+    await import("../app/lib/agentic-build/project-tasks.mjs");
   const { buildAnimationConfig: config } =
     await import("../app/lib/agentic-build/config.mjs");
   for (const [copies, chips] of [

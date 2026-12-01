@@ -56,7 +56,7 @@ async function createPage(options = {}) {
     const track = () => {
       const hero = [
         ...document.querySelectorAll(
-          "#top .build-content, #top [data-build-role]",
+          "#top .build-content, #top [data-build-role], #top [data-component-part]",
         ),
       ];
       if (
@@ -105,7 +105,7 @@ const states = (page) =>
     .evaluateAll((elements) => elements.map((el) => el.dataset.buildState));
 const readable = (page) =>
   page
-    .locator(".build-content")
+    .locator(".build-content, [data-component-part]")
     .evaluateAll((elements) =>
       elements.every((el) => getComputedStyle(el).opacity === "1"),
     );
@@ -162,6 +162,25 @@ try {
     );
     assert.ok((await states(page)).every((state) => state === "hydrated"));
     assert.ok(await readable(page));
+    // Labels are now distinct DOM parts. Icon-only responsive/hover rules must not affect them.
+    for (const name of ["primary-label", "resume-label", "email-label"]) {
+      const label = page.locator(`[data-component-part="${name}"]`);
+      assert.ok(await label.isVisible(), `${width}: hidden ${name}`);
+      assert.ok(
+        await label.evaluate((el) => el.getBoundingClientRect().width > 40),
+      );
+    }
+    if (width >= 768) {
+      const label = page.locator('[data-component-part="primary-label"]');
+      await label.hover();
+      await page.waitForTimeout(config.hoverMs + 30);
+      assert.equal(
+        await label.evaluate((el) => getComputedStyle(el).transform),
+        "none",
+        "Button text must not rotate with its icon",
+      );
+    }
+
     const links = await page
       .locator("a[href]")
       .evaluateAll((els) => els.map((el) => el.getAttribute("href")));

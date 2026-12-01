@@ -1,4 +1,4 @@
-import { startParallelBuild, stopParallelBuild } from "./parallel-build.mjs";
+import { startComponentBuild, stopComponentBuild } from "./component-build.mjs";
 import { buildAnimationConfig as config } from "./config.mjs";
 
 /**
@@ -33,7 +33,7 @@ export function setupBuildEngine(win, root, onStatus) {
   };
   const hydrate = (el) => {
     if (!sections.includes(el)) return;
-    stopParallelBuild(el);
+    stopComponentBuild(el);
     win.clearTimeout(timers.get(el));
     timers.delete(el);
     el.dataset.buildState = "hydrated";
@@ -48,7 +48,7 @@ export function setupBuildEngine(win, root, onStatus) {
     if (motion.matches || win.performance.now() <= fastUntil)
       return hydrate(el);
     el.dataset.buildState = "assembling";
-    startParallelBuild(win, el);
+    startComponentBuild(win, el);
     timers.set(
       el,
       win.setTimeout(() => hydrate(el), config.totalMs),
@@ -63,12 +63,12 @@ export function setupBuildEngine(win, root, onStatus) {
     lastTime = now;
     if (velocity >= config.fastScrollPxPerMs) {
       fastUntil = now + config.velocityWindowMs;
-      sections.forEach(stopParallelBuild);
+      sections.forEach(stopComponentBuild);
       for (const el of timers.keys()) hydrate(el);
     }
   };
   const onResize = () => {
-    sections.forEach(stopParallelBuild);
+    sections.forEach(stopComponentBuild);
     for (const el of timers.keys()) hydrate(el);
   };
   const onFocus = (event) => {
@@ -124,7 +124,7 @@ export function setupBuildEngine(win, root, onStatus) {
   return () => {
     stopped = true;
     observer?.disconnect();
-    sections.forEach(stopParallelBuild);
+    sections.forEach(stopComponentBuild);
     win.clearTimeout(observerHealthTimer);
     for (const timer of timers.values()) win.clearTimeout(timer);
     timers.clear();

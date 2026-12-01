@@ -13,12 +13,23 @@ import { useLottie } from "lottie-react";
 import cat from "@/lottie/cat.json";
 import { portfolio as data } from "./portfolio-data.mjs";
 import { BuildSection, BuildWorkspace } from "./lib/agentic-build/components";
-import { startParallelBuild } from "./lib/agentic-build/parallel-build.mjs";
+import { startComponentBuild } from "./lib/agentic-build/component-build.mjs";
 import { buildAnimationConfig as config } from "./lib/agentic-build/config.mjs";
 import { setupDesktopStripFallback } from "./tech-strip-fallback.mjs";
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
 const slugs = data.projects.map((project) => project.title.toLowerCase());
+function CopyParts({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(?<=, )/).map((part, index) => (
+        <span key={index} data-component-part="copy">
+          {part}
+        </span>
+      ))}
+    </>
+  );
+}
 function Mark() {
   return (
     <span className="site-mark" aria-hidden="true">
@@ -49,7 +60,9 @@ function Technologies() {
       data-build-label="toolkit"
       id="toolkit"
     >
-      <span className="toolkit-label">Working with</span>
+      <span className="toolkit-label" data-component-part="toolkit-label">
+        Working with
+      </span>
       <div
         className="tech-window"
         role="img"
@@ -58,8 +71,11 @@ function Technologies() {
         <div ref={strip} className="tech-strip" aria-hidden="true">
           {[0, 1, 2, 3].map((index) => (
             <span className="tech-repeat" key={index}>
-              {data.technologies.map((tech) => (
-                <span key={tech}>
+              {data.technologies.map((tech, techIndex) => (
+                <span
+                  key={tech}
+                  data-component-part={`technology-${techIndex}`}
+                >
                   {tech}
                   <i>+</i>
                 </span>
@@ -159,7 +175,7 @@ function ProjectStage() {
         "[data-build-section]",
       );
       if (section?.dataset.buildState === "hydrated")
-        startParallelBuild(window, section, true);
+        startComponentBuild(window, section, true);
       stage.current?.querySelector(".interaction-frame")?.animate(
         [
           { opacity: 0, transform: "scale(.995)" },
@@ -335,16 +351,25 @@ function Companion() {
   }, [paused, play, pause, goToAndStop]);
   return (
     <div className="companion-stage">
-      <div className="companion-canvas" aria-hidden="true">
-        {View}
+      <div
+        className="companion-canvas"
+        aria-hidden="true"
+        data-component-part="companion-surface"
+      >
+        <div className="companion-figure" data-component-part="companion">
+          {View}
+        </div>
       </div>
       <button
         type="button"
         className="animation-toggle"
+        data-component-part="pause"
         aria-pressed={paused}
         onClick={() => setPaused((value) => !value)}
       >
-        {paused ? "Play animation" : "Pause animation"}
+        <span data-component-part="pause-label">
+          {paused ? "Play animation" : "Pause animation"}
+        </span>
         <span aria-hidden="true">{paused ? "▷" : "Ⅱ"}</span>
       </button>
     </div>
@@ -402,6 +427,7 @@ export default function Home() {
               className="hero-name build-content"
               data-build-role="type"
               data-build-label="name"
+              data-component-part="name"
             >
               Sanju<span className="name-period">.</span>
               <span className="sr-only"> — Frontend developer</span>
@@ -413,11 +439,15 @@ export default function Home() {
           <div className="hero-bottom build-content">
             <div className="hero-role">
               <p data-build-role="layout" data-build-label="role">
-                Frontend
+                <span data-component-part="role-first">Frontend</span>
                 <br />
-                developer.
+                <span data-component-part="role-second">developer.</span>
               </p>
-              <span data-build-role="type" data-build-label="company">
+              <span
+                data-build-role="type"
+                data-build-label="company"
+                data-component-part="company"
+              >
                 Currently at{" "}
                 <a className="link" href={data.companyUrl} {...external}>
                   {data.company}
@@ -426,21 +456,29 @@ export default function Home() {
             </div>
             <div className="hero-intro">
               <p data-build-role="controls" data-build-label="intro">
-                {data.intro}
+                <CopyParts text={data.intro} />
               </p>
               <div
                 className="btn-row"
                 data-build-role="controls"
                 data-build-label="actions"
               >
-                <a className="btn btn--primary" href="#projects">
-                  View projects <span aria-hidden="true">+</span>
+                <a
+                  className="btn btn--primary"
+                  href="#projects"
+                  data-component-part="primary"
+                >
+                  <span data-component-part="primary-label">View projects</span>{" "}
+                  <span aria-hidden="true" data-component-part="primary-icon">
+                    +
+                  </span>
                 </a>
                 <a
                   className="btn btn--secondary"
+                  data-component-part="resume"
                   href={data.email + "?subject=Resume%20request"}
                 >
-                  Request résumé
+                  <span data-component-part="resume-label">Request résumé</span>
                 </a>
               </div>
             </div>
@@ -462,7 +500,7 @@ export default function Home() {
             data-build-label="heading"
           >
             <SectionIndex number="03" label="About me" />
-            <h2>{data.aboutGreeting}</h2>
+            <h2 data-component-part="heading">{data.aboutGreeting}</h2>
           </div>
           <div className="about-grid">
             <div
@@ -470,15 +508,21 @@ export default function Home() {
               data-build-role="type"
               data-build-label="bio"
             >
-              <p className="about-role">
+              <p className="about-role" data-component-part="role">
                 {data.aboutBefore}{" "}
                 <a className="link" href={data.companyUrl} {...external}>
                   {data.company}
                 </a>
                 .
               </p>
-              <p className="about-statement">{data.aboutAfter.slice(2)}</p>
-              <span className="about-signature" aria-hidden="true">
+              <p className="about-statement">
+                <CopyParts text={data.aboutAfter.slice(2)} />
+              </p>
+              <span
+                className="about-signature"
+                aria-hidden="true"
+                data-component-part="signature"
+              >
                 Sanju /
               </span>
             </div>
@@ -502,13 +546,16 @@ export default function Home() {
             data-build-role="type"
             data-build-label="heading"
           >
-            <h2>{data.contactTitle}</h2>
+            <h2 data-component-part="heading">{data.contactTitle}</h2>
             <a
               className="contact-plus"
+              data-component-part="plus"
               href={data.email}
               aria-label="Send an email to Sanju"
             >
-              <span aria-hidden="true">+</span>
+              <span aria-hidden="true" data-component-part="plus-icon">
+                +
+              </span>
             </a>
           </div>
           <div className="contact-body">
@@ -516,9 +563,18 @@ export default function Home() {
               className="contact-copy build-content"
               data-build-role="layout"
             >
-              <p>{data.contactCopy}</p>
-              <a className="btn btn--primary" href={data.email}>
-                Send an Email <span aria-hidden="true">+</span>
+              <p>
+                <CopyParts text={data.contactCopy} />
+              </p>
+              <a
+                className="btn btn--primary"
+                href={data.email}
+                data-component-part="email"
+              >
+                <span data-component-part="email-label">Send an Email</span>{" "}
+                <span aria-hidden="true" data-component-part="email-icon">
+                  +
+                </span>
               </a>
             </div>
             <div
@@ -528,6 +584,7 @@ export default function Home() {
               {data.socials.map((social) => (
                 <a
                   key={social.label}
+                  data-component-part="social"
                   href={social.href}
                   {...(social.label === "Email" ? {} : external)}
                 >
@@ -551,14 +608,18 @@ export default function Home() {
             className="page-footer build-content"
             data-build-role="layout"
           >
-            <a className="wordmark" href="#top">
+            <a
+              className="wordmark"
+              href="#top"
+              data-component-part="footer-mark"
+            >
               <Mark />
               <span>Sanju</span>
             </a>
-            <p>
+            <p data-component-part="footer-copy">
               © {new Date().getFullYear()} — {data.footer}
             </p>
-            <a href="#top">
+            <a href="#top" data-component-part="footer-back">
               Back to top <span aria-hidden="true">↑</span>
             </a>
           </footer>

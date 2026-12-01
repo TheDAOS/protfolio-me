@@ -254,7 +254,6 @@ main:focus-visible {
   padding: 12px 0 32px;
 }
 h1.hero-name {
-  --build-clip-end: inset(-0.2em -0.05em -0.3em -0.05em);
   font-size: clamp(140px, 23vw, 330px);
   line-height: 0.86;
   font-weight: 400;
@@ -333,7 +332,7 @@ h1.hero-name {
   color: var(--ink);
   border: 1px solid var(--line-strong);
 }
-.btn > span {
+.btn > span[aria-hidden="true"] {
   font-size: 22px;
   line-height: 1;
 }
@@ -905,7 +904,7 @@ html[data-build-motion="on"]
 }
 html[data-build-motion="on"] [data-build-state="blueprint"] .build-content {
   opacity: 0;
-  clip-path: inset(0 100% 0 0);
+  transform: translateY(12px);
 }
 html[data-build-motion="on"] [data-build-state="assembling"] .build-content {
   animation: build-resolve var(--build-content)
@@ -938,19 +937,21 @@ html[data-build-motion="on"] [data-build-state="assembling"] > .build-overlay {
 @keyframes build-resolve {
   from {
     opacity: 0;
-    clip-path: inset(0 100% 0 0);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
-    clip-path: var(--build-clip-end, inset(0));
+    transform: translateY(0);
   }
 }
 @keyframes media-resolve {
   from {
-    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+    transform: scale(0.985);
   }
   to {
-    clip-path: inset(0);
+    opacity: 1;
+    transform: scale(1);
   }
 }
 @keyframes draw-x {
@@ -1255,7 +1256,7 @@ html[data-build-motion="on"] [data-build-state="assembling"] > .build-overlay {
     gap: 12px;
     justify-content: center;
   }
-  .btn-row .btn > span {
+  .btn-row .btn > span[aria-hidden="true"] {
     display: none;
   }
   .toolkit {
@@ -1557,14 +1558,14 @@ a.project-image:is(:hover, :focus-visible)::after {
   opacity: 1;
   transform: scale(1);
 }
-.btn--primary > span {
+.btn--primary > span[aria-hidden="true"] {
   transition: transform var(--build-hover);
 }
-.btn--primary:is(:hover, :focus-visible) > span {
+.btn--primary:is(:hover, :focus-visible) > span[aria-hidden="true"] {
   transform: rotate(90deg);
 }
 @media (prefers-reduced-motion: reduce) {
-  .btn--primary:is(:hover, :focus-visible) > span {
+  .btn--primary:is(:hover, :focus-visible) > span[aria-hidden="true"] {
     transform: none;
   }
 }
@@ -1573,7 +1574,7 @@ a.project-image:is(:hover, :focus-visible)::after {
   .contact-copy .btn {
     font-size: 13px;
   }
-  .contact-copy .btn > span {
+  .contact-copy .btn > span[aria-hidden="true"] {
     display: none;
   }
 }
@@ -1641,44 +1642,6 @@ a.project-image:is(:hover, :focus-visible)::after {
     monospace;
   white-space: nowrap;
 }
-.agent-target {
-  position: absolute;
-  top: 0;
-  left: 0;
-  border: 1px solid currentColor;
-  opacity: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.agent-target::after {
-  content: "+";
-  position: absolute;
-  top: 2px;
-  right: 4px;
-  font:
-    14px/1 var(--font-chivo-mono),
-    monospace;
-}
-.agent-target-scan {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    transparent 35%,
-    currentColor 50%,
-    transparent 65%
-  );
-  opacity: 0;
-}
-.agent-tap {
-  position: absolute;
-  top: -8px;
-  left: -8px;
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--p-accent);
-  border-radius: 50%;
-  opacity: 0;
-}
 @media (max-width: 1023px),
   (pointer: coarse),
   (prefers-reduced-motion: reduce) {
@@ -1687,7 +1650,7 @@ a.project-image:is(:hover, :focus-visible)::after {
   }
 }
 
-/* Desktop tasks own the actual reveal. Ancestor masks cannot reveal it early. */
+/* Desktop tasks own the actual parts; ancestor fallback animations stay inactive. */
 html[data-build-motion="on"] [data-build-driven="true"] .build-content,
 html[data-build-motion="on"] [data-build-driven="true"] .build-media {
   animation: none;
@@ -1703,49 +1666,8 @@ html[data-build-motion="on"] [data-build-driven="true"] .build-media {
   gap: 4px;
   min-width: 140px;
 }
-.cursor-label b {
-  font: inherit;
-  opacity: 0.65;
-}
-.cursor-action {
-  display: grid;
-}
-.cursor-action > span {
-  grid-area: 1 / 1;
-  opacity: 0;
-}
 .build-cursor {
   z-index: 3;
-}
-.agent-reveal-edge {
-  position: absolute;
-  width: 1px;
-  background: currentColor;
-  opacity: 0;
-}
-.agent-reveal-edge::before,
-.agent-reveal-edge::after {
-  content: "";
-  position: absolute;
-  left: -3px;
-  width: 7px;
-  height: 7px;
-  background: currentColor;
-}
-.agent-reveal-edge::before {
-  top: 0;
-}
-.agent-reveal-edge::after {
-  bottom: 0;
-}
-.agent-complete {
-  position: absolute;
-  font:
-    11px/1.4 var(--font-chivo-mono),
-    monospace;
-  opacity: 0;
-  background: var(--bg);
-  padding: 3px 5px;
 }
 .finish-build {
   position: fixed;
@@ -1808,4 +1730,29 @@ html[data-build-motion="on"] [data-build-driven="true"] .build-media {
   .finish-build {
     display: none !important;
   }
+}
+
+/* The whole page now uses the approved component operations on desktop. */
+.companion-figure {
+  width: 100%;
+  height: 100%;
+}
+[data-build-recipe="components"] [data-component-part="companion-surface"] {
+  transform-origin: top center;
+}
+[data-build-recipe="components"] .btn,
+[data-build-recipe="components"] .animation-toggle,
+[data-build-recipe="components"] .contact-plus,
+[data-build-recipe="components"] [data-component-part="footer-back"] {
+  transform-origin: left center;
+}
+[data-build-recipe="components"]
+  .btn
+  > [data-component-part]:not([aria-hidden]),
+[data-build-recipe="components"] [data-component-part="pause-label"] {
+  display: inline-block;
+}
+.hero[data-build-driven="true"][data-build-state="assembling"] .tech-strip {
+  animation: none !important;
+  transform: translateX(0) !important;
 }

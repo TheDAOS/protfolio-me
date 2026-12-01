@@ -1,181 +1,30 @@
 import { buildAnimationConfig as config } from "./config.mjs";
-import { scheduleBuildTasks } from "./task-graph.mjs";
+import { collectSectionScene } from "./section-scenes.mjs";
 const scenes = new WeakMap();
-const workerNames = ["layout.01", "type.02", "media.03"];
 const ease = "cubic-bezier(.22,.75,.2,1)";
 const translate = (p) => `translate3d(${p.x}px,${p.y}px,0)`;
-
-/** A real project is built from distinct operations and explicit handoffs. */
-export function projectBuildTasks(copyCount, chipCount, interaction = false) {
-  if (interaction)
-    return scheduleBuildTasks([
-      {
-        id: "inspect-layout",
-        worker: 0,
-        kind: "inspect",
-        target: "surface",
-        duration: config.interactionBuildMs,
-      },
-      {
-        id: "inspect-copy",
-        worker: 1,
-        kind: "inspect",
-        target: "title",
-        duration: config.interactionBuildMs,
-      },
-      {
-        id: "inspect-media",
-        worker: 2,
-        kind: "inspect",
-        target: "image",
-        duration: config.interactionBuildMs,
-      },
-    ]);
-  const tasks = [
-    {
-      id: "rails",
-      worker: 0,
-      kind: "rails",
-      target: "stage",
-      duration: config.componentRailsMs,
-    },
-    {
-      id: "heading",
-      worker: 1,
-      kind: "text",
-      target: "heading",
-      duration: config.componentHeadingMs,
-    },
-    {
-      id: "surface",
-      worker: 0,
-      kind: "surface",
-      target: "surface",
-      after: ["rails"],
-      duration: config.componentSurfaceMs,
-    },
-    {
-      id: "image",
-      worker: 2,
-      kind: "media",
-      target: "image",
-      after: ["surface"],
-      duration: config.componentMediaMs,
-    },
-    {
-      id: "title",
-      worker: 1,
-      kind: "text",
-      target: "title",
-      after: ["rails"],
-      duration: config.componentHeadingMs,
-    },
-    {
-      id: "tabs",
-      worker: 0,
-      kind: "control",
-      target: "tabs",
-      after: ["surface"],
-      duration: config.componentActionMs,
-    },
-  ];
-  let previous = "title";
-  for (let i = 0; i < copyCount; i++) {
-    const id = `copy-${i}`;
-    tasks.push({
-      id,
-      worker: 1,
-      kind: "copy",
-      target: id,
-      after: [previous],
-      duration: config.componentTextMs,
-    });
-    previous = id;
-  }
-  tasks.push({
-    id: "meta",
-    worker: 1,
-    kind: "text",
-    target: "meta",
-    after: [previous],
-    duration: config.componentTextMs,
-  });
-  let lastChip = "tabs";
-  for (let i = 0; i < chipCount; i++) {
-    const id = `chip-${i}`;
-    tasks.push({
-      id,
-      worker: 0,
-      kind: "chip",
-      target: id,
-      after: ["title", lastChip],
-      duration: config.componentChipMs,
-    });
-    lastChip = id;
-  }
-  tasks.push({
-    id: "action",
-    worker: 0,
-    kind: "control",
-    target: "action",
-    after: ["image", "meta", lastChip],
-    duration: config.componentActionMs,
-  });
-  tasks.push({
-    id: "action-label",
-    worker: 1,
-    kind: "text",
-    target: "action-label",
-    after: ["action"],
-    duration: config.componentTextMs,
-  });
-  tasks.push({
-    id: "verify",
-    worker: 0,
-    kind: "verify",
-    target: "stage",
-    after: ["action-label"],
-    duration: config.componentVerifyMs,
-  });
-  const scheduled = scheduleBuildTasks(tasks);
-  const available =
-    config.totalMs - config.componentHoldMs - config.cursorExitMs;
-  const scale = Math.min(
-    1,
-    available / Math.max(...scheduled.map((t) => t.end)),
-  );
-  return scheduled.map((t) => ({
-    ...t,
-    start: t.start * scale,
-    end: t.end * scale,
-    duration: t.duration * scale,
-  }));
-}
-export function stopProjectBuild(section) {
+export function stopComponentBuild(section) {
   scenes.get(section)?.();
 }
 
-export function startProjectBuild(win, section, interaction = false) {
-  stopProjectBuild(section);
-  const panel = section.querySelector(".work-panel.is-active");
-  const workspace = section.querySelector("[data-build-workspace]");
-  if (!panel || !workspace) return;
-  const elements = {
-    stage: panel,
-    surface: panel.querySelector(".project-image"),
-    image: panel.querySelector('[data-component-part="image"]'),
-    heading: section.querySelector(".work-heading"),
-    tabs: section.querySelector(".project-tabs"),
-    title: panel.querySelector('[data-component-part="title"]'),
-    meta: panel.querySelector('[data-component-part="meta"]'),
-    action: panel.querySelector(".project-source,.private-label"),
-    "action-label": panel.querySelector('[data-component-part="action-label"]'),
-  };
-  const copies = [...panel.querySelectorAll('[data-component-part="copy"]')],
-    chips = [...panel.querySelectorAll('[data-component-part="chip"]')];
-  copies.forEach((el, i) => (elements[`copy-${i}`] = el));
-  chips.forEach((el, i) => (elements[`chip-${i}`] = el));
-  if (Object.values(elements).some((el) => !el)) return;
+export function startComponentBuild(win, section, interaction = false) {
+  stopComponentBuild(section);
+  const workspace = section?.querySelector("[data-build-workspace]");
+  if (
+    !workspace ||
+    !config.parallelCursors ||
+    win.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    !win.matchMedia(
+      "(min-width: 1024px) and (hover: hover) and (pointer: fine)",
+    ).matches
+  )
+    return;
+  const scene = collectSectionScene(section, interaction);
+  if (!scene || Object.values(scene.elements).some((el) => !el)) return;
+  const { elements, tasks, mirrors = new Map(), workerNames } = scene;
+  // Freeze only the assembling toolkit, then measure all of its final boxes together.
+  section.dataset.buildDriven = "true";
+  section.dataset.buildRecipe = "components";
   const origin = section.getBoundingClientRect();
   // Read every final box before introducing any transform or overlay.
   const boxes = Object.fromEntries(
@@ -197,7 +46,6 @@ export function startProjectBuild(win, section, interaction = false) {
       ];
     }),
   );
-  const tasks = projectBuildTasks(copies.length, chips.length, interaction);
   const total = interaction ? config.interactionBuildMs : config.totalMs;
   const doc = section.ownerDocument,
     fragment = doc.createDocumentFragment(),
@@ -216,9 +64,16 @@ export function startProjectBuild(win, section, interaction = false) {
   workspace.dataset.active = "true";
   const animate = (el, frames, duration, delay = 0, easing = ease) =>
     jobs.push(() => {
-      const a = el.animate(frames, { duration, delay, fill: "both", easing });
-      a.id = `component:${el.dataset.componentPart || el.className}`;
-      animations.push(a);
+      for (const target of [el, ...(mirrors.get(el) || [])]) {
+        const a = target.animate(frames, {
+          duration,
+          delay,
+          fill: "both",
+          easing,
+        });
+        a.id = `component:${target.dataset.componentPart || target.className}`;
+        animations.push(a);
+      }
     });
   const add = (tag, className, box) => {
     const el = doc.createElement(tag);
@@ -393,6 +248,24 @@ export function startProjectBuild(win, section, interaction = false) {
           [
             { opacity: 0, transform: "scaleY(.025)" },
             { opacity: 1, transform: "scaleY(1)" },
+          ],
+          actionMs,
+          actionAt,
+        );
+      } else if (task.kind === "row") {
+        points[points.length - 1].transform = translate({
+          x: destination.x + config.componentOffsetPx,
+          y: destination.y,
+        });
+        points[points.length - 1].easing = ease;
+        animate(
+          el,
+          [
+            {
+              opacity: 0,
+              transform: `translateX(${config.componentOffsetPx}px)`,
+            },
+            { opacity: 1, transform: "translateX(0)" },
           ],
           actionMs,
           actionAt,

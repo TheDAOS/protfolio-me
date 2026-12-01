@@ -16,7 +16,8 @@
     "test:motion": "node scripts/parallel-build-smoke.mjs",
     "test:components": "node scripts/component-build-smoke.mjs",
     "test:assembly": "node scripts/page-assembly-smoke.mjs",
-    "test:viewport": "node scripts/viewport-build-smoke.mjs"
+    "test:viewport": "node scripts/viewport-build-smoke.mjs",
+    "test:hero": "node scripts/hero-construction-smoke.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

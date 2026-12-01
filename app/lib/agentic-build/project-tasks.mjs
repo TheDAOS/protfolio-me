@@ -1,6 +1,4 @@
-import { buildAnimationConfig as config } from "./config.mjs";
 import { taskBuilder, finishTasks } from "./construction-tasks.mjs";
-import { scheduleBuildTasks } from "./task-graph.mjs";
 
 export function projectBuildTasks(
   copyCount,
@@ -8,25 +6,7 @@ export function projectBuildTasks(
   interaction = false,
   tabCount = 3,
 ) {
-  if (interaction)
-    return scheduleBuildTasks(
-      [
-        "surface",
-        "title",
-        "image",
-        "meta",
-        "action",
-        "tabs",
-        "copy-0",
-        "chip-0",
-      ].map((target, worker) => ({
-        id: `inspect-${target}`,
-        worker,
-        kind: "inspect",
-        target,
-        duration: config.interactionBuildMs,
-      })),
-    );
+  if (interaction) return [];
   const { tasks, add } = taskBuilder();
   add("rails", 0, "rails", "stage");
   add("heading", 1, "text");

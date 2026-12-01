@@ -5,6 +5,21 @@ import {
 } from "./construction-tasks.mjs";
 import { projectBuildTasks } from "./project-tasks.mjs";
 
+export const heroStructure = [
+  ["structure-top", 0, "lineX"],
+  ["structure-left", 0, "lineY"],
+  ["structure-bottom", 7, "lineX"],
+  ["structure-right", 7, "lineY"],
+  ["structure-axis", 7, "lineY"],
+  ["structure-web", 8, "surface"],
+  ["structure-web-bar", 8, "lineX"],
+  ["structure-web-icon", 8, "chip"],
+  ["structure-web-label", 8, "copy"],
+  ["structure-phone", 9, "surface"],
+  ["structure-phone-icon", 9, "chip"],
+  ["structure-phone-label", 9, "copy"],
+];
+
 export function sectionBuildTasks(id, counts = {}) {
   const { tasks, add } = taskBuilder();
   const copy = (after) => {
@@ -13,21 +28,26 @@ export function sectionBuildTasks(id, counts = {}) {
       previous = add(`copy-${i}`, 3, "copy", `copy-${i}`, [previous]);
     return previous;
   };
-  add("rails", 0, "rails", "stage");
+  if (id !== "top") add("rails", 0, "rails", "stage");
   if (id === "top") {
-    add("name", 1, "text");
-    add("role-first", 2, "copy", "role-first", ["rails"]);
+    add("name", 1, "resize");
+    add("role-first", 2, "copy");
     add("role-second", 2, "copy", "role-second", ["role-first"]);
     add("company", 2, "text", "company", ["role-second"]);
-    copy("rails");
-    add("primary", 4, "control", "primary", ["rails"]);
-    add("primary-label", 1, "copy", "primary-label", ["primary"]);
-    add("primary-icon", 5, "chip", "primary-icon", ["primary"]);
-    add("resume", 4, "control", "resume", ["primary"]);
-    add("resume-label", 1, "copy", "resume-label", ["resume"]);
-    add("toolkit-label", 0, "text", "toolkit-label", ["rails"]);
+    copy("role-first");
+    add("primary", 4, "expand");
+    add("primary-label", 4, "copy", "primary-label", ["primary"]);
+    add("primary-icon", 4, "chip", "primary-icon", ["primary-label"]);
+    add("resume", 5, "control");
+    add("resume-label", 5, "copy", "resume-label", ["resume"]);
+    add("toolkit-label", 6, "text");
     for (let i = 0; i < (counts.technologies || 0); i++)
-      add(`technology-${i}`, 5, "chip", `technology-${i}`, ["toolkit-label"]);
+      add(`technology-${i}`, 6, "chip", `technology-${i}`, ["toolkit-label"]);
+    const content = tasks.map((t) => t.id);
+    // These are permanent structure, not temporary outlines of finished text.
+    for (const [name, worker, kind] of heroStructure) {
+      add(name, worker, kind, name, content);
+    }
   } else if (id === "about") {
     add("heading", 1, "text");
     add("role", 5, "text", "role", ["rails"]);
@@ -138,6 +158,19 @@ export function collectSectionScene(section, interaction = false) {
         elements[key] = el;
         mirrors.set(el, list(key).slice(1));
       });
+      for (const [key] of heroStructure) elements[key] = part(key);
+      names = [
+        "frame.01",
+        "name.02",
+        "role.03",
+        "copy.04",
+        "primary.05",
+        "resume.06",
+        "toolkit.07",
+        "grid.08",
+        "web.09",
+        "mobile.10",
+      ];
       tasks = sectionBuildTasks("top", {
         copy: copies.length,
         technologies: technologies.length,

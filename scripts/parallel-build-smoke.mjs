@@ -22,7 +22,7 @@ try {
   });
   await page.goto(url);
   await page.waitForFunction(
-    () => document.querySelectorAll(".build-cursor").length === 8,
+    () => document.querySelectorAll(".build-cursor").length === 10,
   );
   assert.equal(
     await page
@@ -46,7 +46,7 @@ try {
   // Mid-flight user preference and viewport changes must remove the entire scene.
   await page.reload();
   await page.waitForFunction(
-    () => document.querySelectorAll(".build-cursor").length === 8,
+    () => document.querySelectorAll(".build-cursor").length === 10,
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.waitForFunction(() => !document.querySelector(".build-cursor"));
@@ -54,7 +54,7 @@ try {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.reload();
   await page.waitForFunction(
-    () => document.querySelectorAll(".build-cursor").length === 8,
+    () => document.querySelectorAll(".build-cursor").length === 10,
   );
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.waitForFunction(() => !document.querySelector(".build-cursor"));
@@ -64,7 +64,7 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.reload();
   await page.waitForFunction(
-    () => document.querySelectorAll(".build-cursor").length === 8,
+    () => document.querySelectorAll(".build-cursor").length === 10,
   );
   await page.evaluate(() => scrollTo(0, 1800));
   await page.waitForTimeout(100);
@@ -72,18 +72,18 @@ try {
     await page.locator("#top").getAttribute("data-build-paused"),
     "true",
   );
-  assert.equal(await page.locator("#top .build-cursor").count(), 8);
+  assert.equal(await page.locator("#top .build-cursor").count(), 10);
   await page.getByRole("tab", { name: /Mara/ }).click();
   await page.waitForFunction(
-    () => document.querySelectorAll("#projects .build-cursor").length === 8,
+    () => document.querySelectorAll("#projects .build-cursor").length === 0,
   );
   await page.getByRole("tab", { name: /UP77/ }).click();
-  await page.waitForTimeout(config.interactionBuildMs + 400);
+  await page.waitForTimeout(config.reframeMs + config.detailMs + 100);
   assert.equal(await page.locator("#projects .build-cursor").count(), 0);
   // Every desktop section now runs real component tasks, never content masks.
   await page.goto(url);
   await page.waitForFunction(
-    () => document.querySelectorAll("#top .build-cursor").length === 8,
+    () => document.querySelectorAll("#top .build-cursor").length === 10,
   );
   const construction = await page.evaluate(() => {
     const animations = document
@@ -110,7 +110,7 @@ try {
     };
   });
   assert.equal(construction.name, 1);
-  assert.equal(construction.primary, 0);
+  assert.equal(construction.primary, 1);
   assert.equal(construction.label, 0);
   assert.equal(construction.recipe, "components");
   assert.equal(construction.swipe, false);

@@ -10,14 +10,17 @@ for (const id of ["top", "about", "contact"])
       socials: 4,
     });
     const byId = new Map(tasks.map((t) => [t.id, t]));
-    assert.equal(new Set(tasks.map((t) => t.worker)).size, 8);
+    assert.ok(
+      tasks.every((t) => !["bind", "inspect", "verify"].includes(t.kind)),
+    );
+    assert.equal(new Set(tasks.map((t) => t.target)).size, tasks.length);
     assert.ok(new Set(tasks.map((t) => t.kind)).size >= 4);
     for (const t of tasks) {
       for (const dep of t.after || [])
         assert.ok(t.start >= byId.get(dep).end - 1e-6);
       assert.ok(t.end <= config.totalMs - config.componentHoldMs);
     }
-    for (let w = 0; w < 8; w++) {
+    for (let w = 0; w < 10; w++) {
       const lane = tasks
         .filter((t) => t.worker === w)
         .sort((a, b) => a.start - b.start);
@@ -34,7 +37,7 @@ for (const id of ["top", "about", "contact"])
           ).size,
       ),
     );
-    assert.ok(peak >= 6, `${id}: only ${peak} workers actually overlap`);
+    assert.ok(peak >= 3, `${id}: construction should overlap`);
     assert.ok(
       tasks.some((a) =>
         tasks.some(
@@ -82,4 +85,25 @@ test("short copy parts preserve every original character", async () => {
       ),
     );
   }
+});
+
+test("hero workers own local regions and background starts after content", () => {
+  const tasks = sectionBuildTasks("top", { copy: 11, technologies: 7 });
+  const content = tasks.filter((t) => !t.id.startsWith("structure-"));
+  const structure = tasks.filter((t) => t.id.startsWith("structure-"));
+  assert.ok(structure.length >= 10);
+  for (const t of structure)
+    assert.ok(t.start >= Math.max(...content.map((c) => c.end)));
+  for (const prefix of ["name", "primary", "resume", "technology"]) {
+    const group = content.filter((t) => t.id.startsWith(prefix));
+    assert.equal(new Set(group.map((t) => t.worker)).size, 1);
+  }
+  assert.equal(tasks.find((t) => t.id === "name").kind, "resize");
+  assert.equal(tasks.find((t) => t.id === "primary").kind, "expand");
+});
+
+test("project selection does not run pretend inspection jobs", async () => {
+  const { projectBuildTasks } =
+    await import("../app/lib/agentic-build/project-tasks.mjs");
+  assert.deepEqual(projectBuildTasks(10, 3, true), []);
 });

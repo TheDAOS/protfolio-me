@@ -28,7 +28,10 @@ try {
       (id) => document.getElementById(id).dataset.buildRecipe === "components",
       id,
     );
-    assert.equal(await page.locator(`#${id} .build-cursor`).count(), 8);
+    assert.equal(
+      await page.locator(`#${id} .build-cursor`).count(),
+      id === "top" ? 10 : 6,
+    );
     const counts = await page.locator(`#${id}`).evaluate((el) => ({
       copy: el.querySelectorAll('[data-component-part="copy"]').length,
       technologies: el.querySelectorAll(

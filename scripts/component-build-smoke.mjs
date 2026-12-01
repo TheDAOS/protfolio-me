@@ -121,7 +121,7 @@ try {
   );
   await page.reload();
   await page.waitForFunction(
-    () => document.querySelectorAll("#projects .build-cursor").length === 8,
+    () => document.querySelectorAll("#projects .build-cursor").length === 6,
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.waitForFunction(

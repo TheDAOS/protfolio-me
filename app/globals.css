@@ -264,15 +264,6 @@ h1.hero-name {
 .name-period {
   color: var(--p-accent);
 }
-.name-measure {
-  font:
-    32px/1 var(--font-chivo-mono),
-    monospace;
-  color: var(--p-accent);
-  margin-left: auto;
-  align-self: flex-start;
-  margin-top: 48px;
-}
 .hero-bottom {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -665,7 +656,7 @@ h2 {
   transition: transform var(--build-hover);
 }
 .contact-plus:hover {
-  transform: rotate(90deg);
+  transform: translateY(-2px);
   background: var(--p-accent);
   color: var(--p-bg);
 }
@@ -1214,13 +1205,6 @@ html[data-build-motion="on"] [data-build-state="assembling"] > .build-overlay {
     font-size: 27vw;
     letter-spacing: -0.085em;
   }
-  .name-measure {
-    font-size: 16px;
-    position: absolute;
-    right: 0;
-    top: 4px;
-    margin: 0;
-  }
   .hero-bottom {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -1562,7 +1546,7 @@ a.project-image:is(:hover, :focus-visible)::after {
   transition: transform var(--build-hover);
 }
 .btn--primary:is(:hover, :focus-visible) > span[aria-hidden="true"] {
-  transform: rotate(90deg);
+  transform: translate(2px, -2px);
 }
 @media (prefers-reduced-motion: reduce) {
   .btn--primary:is(:hover, :focus-visible) > span[aria-hidden="true"] {
@@ -1716,12 +1700,6 @@ html[data-build-motion="on"] [data-build-driven="true"] .build-media {
   transform-origin: top left;
   opacity: 0;
 }
-.component-contact {
-  position: absolute;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  opacity: 0;
-}
 .component-cursor .cursor-label {
   min-width: 0;
   top: -32px;
@@ -1783,4 +1761,205 @@ html[data-build-motion="on"] [data-build-driven="true"] .build-media {
 .agent-5 .cursor-label,
 .agent-7 .cursor-label {
   top: 22px;
+}
+
+/* Permanent hero drafting structure, constructed after the real content. */
+.ui-icon {
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+.contact-plus .ui-icon {
+  width: 44px;
+  height: 44px;
+}
+.tech-repeat > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.technology-icon {
+  object-fit: contain;
+  flex: none;
+}
+.technology-icon-nextjs {
+  filter: invert(1);
+}
+.tech-repeat i .ui-icon {
+  width: 12px;
+  height: 12px;
+}
+.icon-credit {
+  display: block;
+  font-size: 10px;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.hero-name {
+  transform-origin: top left;
+  position: relative;
+  z-index: 1;
+}
+.hero-structure {
+  position: absolute;
+  inset: 20px 0 32px;
+  pointer-events: none;
+}
+.hero-rule {
+  position: absolute;
+  display: block;
+  background: var(--line);
+  transform-origin: top left;
+}
+.hero-rule-top,
+.hero-rule-bottom {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+.hero-rule-top {
+  top: 0;
+}
+.hero-rule-bottom {
+  bottom: 0;
+}
+.hero-rule-left,
+.hero-rule-right,
+.hero-rule-axis {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+.hero-rule-left {
+  left: 0;
+}
+.hero-rule-right {
+  right: 0;
+}
+.hero-rule-axis {
+  right: 23%;
+}
+.hero-rule-top::before,
+.hero-rule-bottom::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border: 1px solid var(--p-accent);
+  background: var(--bg);
+  position: absolute;
+  left: -2px;
+  top: -2px;
+}
+.hero-rule-bottom::after {
+  left: auto;
+  right: -2px;
+}
+.platform-drawing {
+  position: absolute;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  transform-origin: top center;
+}
+.platform-web {
+  width: 17%;
+  height: 43%;
+  right: 3%;
+  top: 13%;
+}
+.platform-phone {
+  width: 9%;
+  height: 43%;
+  right: 1%;
+  top: 44%;
+}
+.platform-bar {
+  display: block;
+  position: absolute;
+  top: 18%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--line-strong);
+  transform-origin: left top;
+}
+.platform-symbol {
+  display: grid;
+  position: absolute;
+  inset: 18% 0 20%;
+  place-items: center;
+  color: var(--p-accent);
+}
+.platform-symbol .ui-icon {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.25;
+}
+.platform-caption {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  color: var(--muted);
+  font:
+    10px/1.4 var(--font-chivo-mono),
+    monospace;
+}
+.platform-phone .platform-caption {
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 9px;
+}
+html[data-build-motion]
+  .hero[data-build-driven="true"][data-build-state]
+  > .build-overlay {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .platform-drawing,
+  .hero-rule-axis {
+    display: none;
+  }
+  .hero-structure {
+    inset: 12px 0 24px;
+  }
+  .hero-rule-left,
+  .hero-rule-right {
+    display: none;
+  }
+}
+
+/* Inline SVGs replace font-dependent action pictograms. */
+.link::after {
+  content: none;
+}
+.link .ui-icon {
+  width: 12px;
+  height: 12px;
+}
+a.project-image::after {
+  content: "";
+  background: currentColor;
+  color: var(--p-accent);
+  mask: url("/icons/ui-plus.svg") center / 24px no-repeat;
+}
+@media (min-width: 1024px) {
+  .platform-drawing {
+    min-height: 82px;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .platform-phone {
+    top: 32%;
+  }
+  .platform-symbol .ui-icon {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* The visible pointer tip coincides with the measured grip coordinate. */
+.component-cursor > svg {
+  overflow: visible;
 }

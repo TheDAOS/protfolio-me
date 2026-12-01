@@ -81,8 +81,8 @@ export function setupBuildEngine(win, root, onStatus) {
       return;
     }
     el.dataset.buildState = "assembling";
-    startComponentBuild(win, el);
-    const run = { remaining: config.totalMs, paused: false };
+    const duration = startComponentBuild(win, el) ?? config.totalMs;
+    const run = { remaining: duration, paused: false };
     timers.set(el, run);
     runTimer(el, run);
     report();

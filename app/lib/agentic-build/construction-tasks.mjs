@@ -8,8 +8,10 @@ export const workerNames = [
   "copy.04",
   "controls.05",
   "detail.06",
-  "bind.07",
-  "check.08",
+  "toolkit.07",
+  "grid.08",
+  "web.09",
+  "mobile.10",
 ];
 
 export function taskBuilder() {
@@ -23,7 +25,10 @@ export function taskBuilder() {
     chip: config.componentChipMs,
     control: config.componentActionMs,
     row: config.componentActionMs,
-    verify: config.componentVerifyMs,
+    resize: config.componentResizeMs,
+    expand: config.componentExpandMs,
+    lineX: config.componentLineMs,
+    lineY: config.componentLineMs,
   };
   const add = (id, worker, kind, target = id, after = []) => {
     tasks.push({ id, worker, kind, target, after, duration: durations[kind] });
@@ -32,19 +37,8 @@ export function taskBuilder() {
   return { tasks, add };
 }
 
-/** Two finishing workers bind each completed component, never roam over unrelated points. */
+/** Schedule only operations that construct a real DOM part. */
 export function finishTasks(tasks) {
-  const details = tasks.filter((t) => !["rails", "verify"].includes(t.kind));
-  details.forEach((task, i) =>
-    tasks.push({
-      id: `bind-${task.id}`,
-      worker: 6 + (i % 2),
-      kind: "bind",
-      target: task.target,
-      after: [task.id],
-      duration: config.componentBindMs,
-    }),
-  );
   const scheduled = scheduleBuildTasks(tasks);
   const available =
     config.totalMs - config.componentHoldMs - config.cursorExitMs;

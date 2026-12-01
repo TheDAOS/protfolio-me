@@ -13,12 +13,21 @@ import { useLottie } from "lottie-react";
 import cat from "@/lottie/cat.json";
 import { portfolio as data } from "./portfolio-data.mjs";
 import { BuildSection, BuildWorkspace } from "./lib/agentic-build/components";
-import { startComponentBuild } from "./lib/agentic-build/component-build.mjs";
+import { Icon } from "./ui-icon";
 import { splitBuildCopy } from "./lib/agentic-build/construction-tasks.mjs";
 import { buildAnimationConfig as config } from "./lib/agentic-build/config.mjs";
 import { setupDesktopStripFallback } from "./tech-strip-fallback.mjs";
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
+const technologyIcons: Record<string, string> = {
+  "Next.js": "nextjs",
+  Swift: "swift",
+  TypeScript: "typescript",
+  Flutter: "flutter",
+  "Node.js": "nodejs",
+  Kotlin: "kotlin",
+  "React Native": "react",
+};
 const slugs = data.projects.map((project) => project.title.toLowerCase());
 function CopyParts({ text }: { text: string }) {
   return (
@@ -77,8 +86,17 @@ function Technologies() {
                   key={tech}
                   data-component-part={`technology-${techIndex}`}
                 >
+                  <Image
+                    className={`technology-icon technology-icon-${technologyIcons[tech]}`}
+                    src={`/icons/${technologyIcons[tech]}.svg`}
+                    width={20}
+                    height={20}
+                    alt=""
+                  />
                   {tech}
-                  <i>+</i>
+                  <i aria-hidden="true">
+                    <Icon name="plus" />
+                  </i>
                 </span>
               ))}
             </span>
@@ -172,11 +190,6 @@ function ProjectStage() {
         matchMedia("(prefers-reduced-motion: reduce)").matches
       )
         return;
-      const section = stage.current?.closest<HTMLElement>(
-        "[data-build-section]",
-      );
-      if (section?.dataset.buildState === "hydrated")
-        startComponentBuild(window, section, true);
       stage.current?.querySelector(".interaction-frame")?.animate(
         [
           { opacity: 0, transform: "scale(.995)" },
@@ -255,7 +268,7 @@ function ProjectStage() {
             <span className="tab-title">{project.title}</span>
             <span className="tab-status">{project.status}</span>
             <span className="tab-cross" aria-hidden="true">
-              +
+              <Icon name="plus" />
             </span>
           </button>
         ))}
@@ -309,7 +322,7 @@ function ProjectStage() {
                 </a>
               ) : (
                 <p className="private-label">
-                  <span aria-hidden="true">▧</span>{" "}
+                  <Icon name="lock-keyhole" />{" "}
                   <span data-component-part="action-label">
                     Private repository
                   </span>
@@ -371,7 +384,7 @@ function Companion() {
         <span data-component-part="pause-label">
           {paused ? "Play animation" : "Pause animation"}
         </span>
-        <span aria-hidden="true">{paused ? "▷" : "Ⅱ"}</span>
+        <Icon name={paused ? "play" : "pause"} />
       </button>
     </div>
   );
@@ -410,7 +423,7 @@ export default function Home() {
         type="button"
         onClick={() => window.dispatchEvent(new Event("build:finish"))}
       >
-        Finish animation <span aria-hidden="true">↗</span>
+        Finish animation <Icon name="arrow-up-right" />
       </button>
       <main id="main-content" tabIndex={-1}>
         <BuildSection
@@ -433,9 +446,66 @@ export default function Home() {
               Sanju<span className="name-period">.</span>
               <span className="sr-only"> — Frontend developer</span>
             </h1>
-            <span className="name-measure" aria-hidden="true">
-              &lt; / &gt;
-            </span>
+            <div className="hero-structure build-content" aria-hidden="true">
+              <i
+                className="hero-rule hero-rule-top"
+                data-component-part="structure-top"
+              />
+              <i
+                className="hero-rule hero-rule-left"
+                data-component-part="structure-left"
+              />
+              <i
+                className="hero-rule hero-rule-bottom"
+                data-component-part="structure-bottom"
+              />
+              <i
+                className="hero-rule hero-rule-right"
+                data-component-part="structure-right"
+              />
+              <i
+                className="hero-rule hero-rule-axis"
+                data-component-part="structure-axis"
+              />
+              <div
+                className="platform-drawing platform-web"
+                data-component-part="structure-web"
+              >
+                <i
+                  className="platform-bar"
+                  data-component-part="structure-web-bar"
+                />
+                <span
+                  className="platform-symbol"
+                  data-component-part="structure-web-icon"
+                >
+                  <Icon name="code-xml" />
+                </span>
+                <span
+                  className="platform-caption"
+                  data-component-part="structure-web-label"
+                >
+                  Web
+                </span>
+              </div>
+              <div
+                className="platform-drawing platform-phone"
+                data-component-part="structure-phone"
+              >
+                <span
+                  className="platform-symbol"
+                  data-component-part="structure-phone-icon"
+                >
+                  <Icon name="smartphone" />
+                </span>
+                <span
+                  className="platform-caption"
+                  data-component-part="structure-phone-label"
+                >
+                  iOS / Android
+                </span>
+              </div>
+            </div>
           </div>
           <div className="hero-bottom build-content">
             <div className="hero-role">
@@ -451,7 +521,7 @@ export default function Home() {
               >
                 Currently at{" "}
                 <a className="link" href={data.companyUrl} {...external}>
-                  {data.company}
+                  {data.company} <Icon name="arrow-up-right" />
                 </a>
               </span>
             </div>
@@ -471,7 +541,7 @@ export default function Home() {
                 >
                   <span data-component-part="primary-label">View projects</span>{" "}
                   <span aria-hidden="true" data-component-part="primary-icon">
-                    +
+                    <Icon name="arrow-up-right" />
                   </span>
                 </a>
                 <a
@@ -523,7 +593,7 @@ export default function Home() {
                   href={data.companyUrl}
                   {...external}
                 >
-                  {data.company}
+                  {data.company} <Icon name="arrow-up-right" />
                 </a>
                 .
               </p>
@@ -566,7 +636,7 @@ export default function Home() {
               aria-label="Send an email to Sanju"
             >
               <span aria-hidden="true" data-component-part="plus-icon">
-                +
+                <Icon name="arrow-up-right" />
               </span>
             </a>
           </div>
@@ -585,7 +655,7 @@ export default function Home() {
               >
                 <span data-component-part="email-label">Send an Email</span>{" "}
                 <span aria-hidden="true" data-component-part="email-icon">
-                  +
+                  <Icon name="arrow-up-right" />
                 </span>
               </a>
             </div>
@@ -602,7 +672,7 @@ export default function Home() {
                 >
                   <span className="social-name">
                     {social.label}
-                    <span aria-hidden="true">↗</span>
+                    <Icon name="arrow-up-right" />
                   </span>
                   <span className="social-handle">
                     {social.handle.split(/(?=@)/).map((part, index) => (
@@ -630,9 +700,12 @@ export default function Home() {
             </a>
             <p data-component-part="footer-copy">
               © {new Date().getFullYear()} — {data.footer}
+              <small className="icon-credit">
+                Product names and logos are trademarks of their owners.
+              </small>
             </p>
             <a href="#top" data-component-part="footer-back">
-              Back to top <span aria-hidden="true">↑</span>
+              Back to top <Icon name="arrow-up" />
             </a>
           </footer>
         </BuildSection>

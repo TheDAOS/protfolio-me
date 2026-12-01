@@ -63,7 +63,8 @@ export function startComponentBuild(win, section, interaction = false) {
   const tasks = plannedTasks.filter(
     (t) => boxes[t.target].width > 0 && boxes[t.target].height > 0,
   );
-  const total = interaction ? config.interactionBuildMs : config.totalMs;
+  if (!tasks.length) return;
+  const total = Math.max(...tasks.map((t) => t.end)) + config.cursorExitMs;
   const doc = section.ownerDocument,
     fragment = doc.createDocumentFragment(),
     jobs = [],
@@ -153,7 +154,7 @@ export function startComponentBuild(win, section, interaction = false) {
       ? { x: b.x + b.width, y: b.y + b.height }
       : task.kind === "media"
         ? { x: b.x + b.width * 0.82, y: b.y + b.height * 0.16 }
-        : task.kind === "rails" || task.kind === "verify"
+        : task.kind === "rails"
           ? { x: b.x + b.width, y: b.y }
           : b.baseline;
   };
@@ -183,7 +184,73 @@ export function startComponentBuild(win, section, interaction = false) {
       transform: translate(from),
       opacity: previousPoints[task.worker] && !idle ? 1 : 0,
     });
-    if (task.kind === "media") {
+    if (["resize", "expand"].includes(task.kind)) {
+      const scale = config.adjustmentScale;
+      const twoAxes = task.kind === "resize";
+      const final = { x: b.x + b.width, y: b.y + b.height };
+      const picked = {
+        x: b.x + b.width * scale,
+        y: twoAxes ? b.y + b.height * scale : final.y,
+      };
+      const small = twoAxes ? `scale(${scale})` : `scaleX(${scale})`;
+      // One timeline owns both placement and adjustment; the cursor grips the real lower corner.
+      for (const [fraction, point] of [
+        [0, picked],
+        [config.adjustmentHoldUntil, picked],
+        [config.adjustmentSettleAt, final],
+      ])
+        points.push({
+          offset: (actionAt + actionMs * fraction) / total,
+          transform: translate(point),
+          opacity: 1,
+          easing: ease,
+        });
+      Object.assign(destination, final);
+      animate(
+        el,
+        [
+          { opacity: 0, transform: small, offset: 0 },
+          { opacity: 1, transform: small, offset: config.adjustmentPlaceAt },
+          {
+            opacity: 1,
+            transform: small,
+            offset: config.adjustmentHoldUntil,
+            easing: ease,
+          },
+          {
+            opacity: 1,
+            transform: "scale(1)",
+            offset: config.adjustmentSettleAt,
+          },
+          { opacity: 1, transform: "scale(1)", offset: 1 },
+        ],
+        actionMs,
+        actionAt,
+        "linear",
+      );
+    } else if (task.kind === "lineX" || task.kind === "lineY") {
+      const axis = task.kind === "lineX" ? "X" : "Y";
+      const start = { x: b.x, y: b.y };
+      Object.assign(destination, {
+        x: b.x + (axis === "X" ? b.width : 0),
+        y: b.y + (axis === "Y" ? b.height : 0),
+      });
+      points.push({
+        offset: actionAt / total,
+        transform: translate(start),
+        opacity: 1,
+        easing: ease,
+      });
+      animate(
+        el,
+        [
+          { opacity: 1, transform: `scale${axis}(0)` },
+          { opacity: 1, transform: `scale${axis}(1)` },
+        ],
+        actionMs,
+        actionAt,
+      );
+    } else if (task.kind === "media") {
       const scale = config.componentMediaScale,
         dx = b.width * 0.08,
         dy = b.height * 0.04;
@@ -248,11 +315,7 @@ export function startComponentBuild(win, section, interaction = false) {
         transform: translate(destination),
         opacity: 1,
       });
-      if (
-        task.kind === "rails" ||
-        task.kind === "verify" ||
-        task.kind === "inspect"
-      ) {
+      if (task.kind === "rails") {
         for (const [index, line] of rails(b).entries()) {
           const guide = add("i", `component-rail agent-${task.worker}`, line);
           animate(
@@ -267,38 +330,10 @@ export function startComponentBuild(win, section, interaction = false) {
           visibility(
             guide,
             actionAt,
-            task.kind === "rails"
-              ? Math.min(total, task.end + config.componentSurfaceMs)
-              : Math.min(total, task.end + config.componentHoldMs),
-            task.kind === "rails" ? 0.4 : 0.7,
+            Math.min(total, task.end + config.componentSurfaceMs),
+            0.4,
           );
         }
-      } else if (task.kind === "bind") {
-        // Attach a baseline guide to the component that just completed; no decorative roaming.
-        const x = b.baseline.x,
-          y = b.baseline.y + 5;
-        const width = Math.max(8, Math.min(b.width, b.baseline.width) - 8);
-        const guide = add(
-          "i",
-          `component-rail component-bind agent-${task.worker}`,
-          { x, y, width, height: 1 },
-        );
-        points[points.length - 1].transform = translate({ x, y });
-        points[points.length - 1].easing = ease;
-        destination.x = x + width;
-        destination.y = y;
-        animate(
-          guide,
-          [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
-          actionMs,
-          actionAt,
-        );
-        visibility(
-          guide,
-          actionAt,
-          Math.min(total, task.end + config.workerIdleMs),
-          0.7,
-        );
       } else if (task.kind === "surface") {
         points[points.length - 1].transform = translate({
           x: destination.x,
@@ -395,24 +430,6 @@ export function startComponentBuild(win, section, interaction = false) {
           actionAt,
         );
       }
-      if (!["rails", "verify", "inspect", "bind"].includes(task.kind)) {
-        const tap = add("i", `component-contact agent-${task.worker}`, {
-          x: destination.x - 5,
-          y: destination.y - 5,
-          width: 10,
-          height: 10,
-        });
-        animate(
-          tap,
-          [
-            { opacity: 0, transform: "scale(.5)" },
-            { opacity: 0.9, transform: "scale(1)", offset: 0.3 },
-            { opacity: 0, transform: "scale(1.6)" },
-          ],
-          Math.min(actionMs, config.componentChipMs),
-          actionAt,
-        );
-      }
     }
     points.push({
       offset: task.end / total,
@@ -428,7 +445,7 @@ export function startComponentBuild(win, section, interaction = false) {
     const cursor = add("div", `build-cursor component-cursor agent-${worker}`);
     cursor.dataset.worker = workerNames[worker];
     cursor.innerHTML =
-      '<svg viewBox="0 0 24 28" width="24" height="28"><path d="M2 2L20 17L12 18L8 26Z" fill="currentColor" stroke="var(--bg)" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      '<svg viewBox="0 0 24 28" width="24" height="28"><path d="M0 0L18 15L10 16L6 24Z" fill="currentColor" stroke="var(--bg)" stroke-width="1.5" stroke-linejoin="round"/></svg>';
     const label = doc.createElement("span");
     label.className = "cursor-label";
     label.textContent = workerNames[worker];
@@ -471,4 +488,5 @@ export function startComponentBuild(win, section, interaction = false) {
     cleanup();
     throw error;
   }
+  return total;
 }

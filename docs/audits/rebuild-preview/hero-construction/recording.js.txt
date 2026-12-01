@@ -1,0 +1,39 @@
+async page => {
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('about:blank');
+ await page.addInitScript(() => {
+  if (window.__heroSamplerInstalled) return;
+  window.__heroSamplerInstalled = true;
+  window.__heroCadence=[];
+  let before;
+  const frame=t=>{
+   if(before && document.querySelector('[data-build-state="assembling"]:not([data-build-paused="true"])')) window.__heroCadence.push(t-before);
+   before=t;requestAnimationFrame(frame);
+  };requestAnimationFrame(frame);
+ });
+ await page.screencast.start({path:'/tmp/portfolio-hero-qa/purposeful-construction.webm',size:{width:1440,height:900},fps:60});
+ await page.goto('http://127.0.0.1:34174');
+ await page.waitForFunction(()=>document.querySelector('#top').dataset.buildState==='hydrated');
+ await page.waitForTimeout(900);
+ for(const id of ['projects','about','contact']) {
+  await page.evaluate(id=>document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'}),id);
+  await page.waitForFunction(id=>document.getElementById(id).dataset.buildState==='hydrated',id);
+  await page.waitForTimeout(900);
+ }
+ await page.screencast.stop();
+ const cadence=await page.evaluate(()=>{
+  const a=window.__heroCadence.slice(5).sort((a,b)=>a-b);
+  return {frames:a.length,medianMs:a[Math.floor(a.length*.5)],p95Ms:a[Math.floor(a.length*.95)],maxMs:Math.max(...a),over25ms:a.filter(n=>n>25).length};
+ });
+ await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+ await page.screenshot({path:'/tmp/portfolio-hero-qa/final-desktop.png'});
+ await page.setViewportSize({width:1024,height:768});
+ await page.goto('http://127.0.0.1:34174');
+ await page.waitForFunction(()=>document.querySelector('#top').dataset.buildState==='hydrated');
+ await page.screenshot({path:'/tmp/portfolio-hero-qa/final-1024.png'});
+ const caption=await page.locator('.platform-phone').evaluate(el=>{
+  const icon=el.querySelector('.ui-icon').getBoundingClientRect(),label=el.querySelector('.platform-caption').getBoundingClientRect();
+  return {gap:label.top-icon.bottom,overflow:document.documentElement.scrollWidth>innerWidth};
+ });
+ return {cadence,caption};
+}

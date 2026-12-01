@@ -1,3 +1,5 @@
+> Current revision (2026-12-02): see [Hero construction](audits/hero-construction.md) and [the implementation plan](HERO_CONSTRUCTION_PLAN.md). The historical eight-worker/binding behavior below is superseded: automatic bind/inspect/verify passes are removed. Desktop scenes finish after their actual last task plus cursor exit, capped by `totalMs`. Hero workers own local areas; content precedes permanent structure. `componentResizeMs`, `componentExpandMs`, `adjustmentScale`, `adjustmentPlaceAt`, `adjustmentHoldUntil`, `adjustmentSettleAt`, and `componentLineMs` tune the new operations in `app/lib/agentic-build/config.mjs`. `parallelCursors` toggles workers; `hud` toggles the inline status.
+
 # Agentic build UI
 
 Rebuilt after the user's rejection of the first design. Next.js App Router, React, TypeScript and Tailwind remain. Chivo/Chivo Mono, signal red/black, a white project stage and four chapters replace the previous design. Original portfolio facts, assets, cat animation, technology strip, SEO and Vercel integrations remain.

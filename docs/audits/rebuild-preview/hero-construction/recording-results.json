@@ -1,0 +1,13 @@
+{
+  "cadence": {
+    "frames": 1127,
+    "medianMs": 16.699999999999818,
+    "p95Ms": 16.700000000000728,
+    "maxMs": 16.80000000000291,
+    "over25ms": 0
+  },
+  "caption": {
+    "gap": 7.21875,
+    "overflow": false
+  }
+}

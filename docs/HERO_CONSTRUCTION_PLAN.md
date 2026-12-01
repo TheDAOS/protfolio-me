@@ -31,4 +31,4 @@ Remove the automatic underline/bind/check passes throughout the site and the ins
 - [x] Implement purposeful scheduling and local ownership.
 - [x] Build and adjust the richer hero; replace symbols with SVG icons.
 - [x] Verify motion/contact, fallbacks, content and responsive geometry.
-- [ ] Record the review and make local commits.
+- [x] Record the review and make local commits.

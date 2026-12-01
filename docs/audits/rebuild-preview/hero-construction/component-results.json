@@ -1,0 +1,21 @@
+{
+  "construction": {
+    "surfaceError": 0.00048133437170199913,
+    "mediaBeforeSlot": 0,
+    "partialCopy": [
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "mediaError": 0.0005017632150901833,
+    "imageScale": 0.966109,
+    "swipe": false
+  },
+  "cls": 0,
+  "checks": "whole-image placement, cursor contact, dependency handoff, separate copy chunks, no swipe, immediate finish, rapid tabs, reduced-motion cancellation"
+}

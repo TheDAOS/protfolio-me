@@ -1,0 +1,17 @@
+{
+  "construction": {
+    "name": 1,
+    "primary": 1,
+    "label": 0,
+    "recipe": "components",
+    "swipe": false
+  },
+  "cadence": {
+    "frames": 297,
+    "medianMs": 16.699999999999818,
+    "p95Ms": 16.799999999999727,
+    "over25ms": 0,
+    "maxMs": 16.800000000000182
+  },
+  "checks": "desktop concurrency, completion cleanup, live reduced motion, resize, tablet exclusion, scroll preservation and rapid tab cleanup passed"
+}

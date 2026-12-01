@@ -1,0 +1,62 @@
+[
+  {
+    "width": 375,
+    "height": 812,
+    "cls": 0,
+    "heroReadableAfterFcpMs": 2064,
+    "observerCount": 1,
+    "projectTabs": "native, fallback, keyboard, URL and rapid switching passed"
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "cls": 0,
+    "heroReadableAfterFcpMs": 2074,
+    "observerCount": 1,
+    "projectTabs": "native, fallback, keyboard, URL and rapid switching passed"
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "cls": 0,
+    "heroReadableAfterFcpMs": 4345,
+    "observerCount": 1,
+    "projectTabs": "native, fallback, keyboard, URL and rapid switching passed"
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "cls": 0,
+    "heroReadableAfterFcpMs": 4322,
+    "observerCount": 1,
+    "projectTabs": "native, fallback, keyboard, URL and rapid switching passed"
+  },
+  {
+    "mode": "reduced-motion",
+    "readable": true
+  },
+  {
+    "mode": "live-reduced-motion",
+    "readable": true
+  },
+  {
+    "mode": "no-js",
+    "readable": true
+  },
+  {
+    "mode": "no-observer",
+    "readable": true
+  },
+  {
+    "mode": "failed-client",
+    "readable": true
+  },
+  {
+    "fastScroll": "does not complete construction; offscreen work pauses",
+    "catPause": "passed",
+    "deepLink": "passed"
+  },
+  {
+    "routes": "all original assets and routes return 200"
+  }
+]

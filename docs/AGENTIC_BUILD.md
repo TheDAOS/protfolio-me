@@ -5,8 +5,8 @@ Rebuilt after the user's rejection of the first design. Next.js App Router, Reac
 ## Source map
 
 - `app/portfolio-data.mjs`: unchanged original copy, project statuses/stacks, assets and external links.
-- `app/lib/agentic-build/config.mjs`: timing tokens, observer margin, velocity threshold and `hud` toggle; generates CSS variables and early bootstrap.
-- `app/lib/agentic-build/engine.mjs`: one observer, state transitions, velocity bypass, focus reveal, reduced motion, stalled-observer fallback and cleanup.
+- `app/lib/agentic-build/config.mjs`: timing tokens, observer margin, entry visibility fraction and `hud` toggle; generates CSS variables and early bootstrap.
+- `app/lib/agentic-build/engine.mjs`: one observer, state transitions, visibility pause/resume, focus reveal, reduced motion, stalled-observer fallback and cleanup.
 - `app/lib/agentic-build/components.tsx`: `BuildSection`, structural overlays and status updates.
 - `app/page.tsx`: four chapters, fixed-geometry project tabs, URL/keyboard behavior, cat pause control and original contact actions.
 - `app/globals.css`: responsive geometry, native assembly, small crosshair/hover responses and failure/print fallbacks.
@@ -23,23 +23,23 @@ The approved project pilot now supplies the shared renderer for all four section
 - `project-tasks.mjs`: preserves the approved project recipe and its short interaction pass.
 - `component-build.mjs`: measures final geometry once, then runs rails, surface expansion, whole-object media placement, text chunks, individual chips, controls and rows on one native Web Animations timeline. Cursor contact follows the surface edge and media grip. Cleanup cancels every actual-part and decorative animation together.
 
-`npm run test:components` checks project contact and handoffs. `npm run test:assembly` checks the remaining recipes in a real browser, including delayed child labels, mirrored technology copies, companion grip, individual social rows and zero CLS. No construction recipe uses clip-path masks. Mobile fallback content also uses transform/opacity.
+`npm run test:components` checks project contact and handoffs. `npm run test:viewport` reproduces sliver entry, fast scrolling, offscreen hold and exact resume. `npm run test:assembly` checks the remaining recipes in a real browser, including delayed child labels, mirrored technology copies, companion grip, individual social rows and zero CLS. No construction recipe uses clip-path masks. Mobile fallback content also uses transform/opacity.
 
 ## Timing and controls
 
-All durations, travel distances, media scale and velocity tokens live in `app/lib/agentic-build/config.mjs`. Desktop assembly lasts **8000ms**, with three workers performing distinct, dependency-scheduled tasks. Adjust `component*Ms` for individual operations; each recipe fits inside `totalMs` with a hold and exit budget. Recipes own task order in `section-scenes.mjs` and `project-tasks.mjs`.
+All durations, travel distances, media scale and visibility tokens live in `app/lib/agentic-build/config.mjs`. Desktop assembly reserves **8000ms of visible time**, with eight workers performing distinct, dependency-scheduled tasks. Adjust `component*Ms` for individual operations; each recipe fits inside `totalMs` with a hold and exit budget. Recipes own task order in `section-scenes.mjs` and `project-tasks.mjs`. `construction-tasks.mjs` centralizes the eight roles, operation durations, whitespace-preserving two-word copy chunks and per-component binding passes. Pointer travel is **80ms**, media placement **900ms**, and individual copy/tag/control jobs take **240–380ms**. Idle workers fade rather than drifting between jobs.
 
 The hero starts immediately: its name resolves first, followed by role/copy, buttons and technology items. Its technology strip temporarily rests at its starting position so workers place stable targets; native scroll motion and the existing Firefox fallback resume when assembly ends. All repeated strip copies share their corresponding item's animation, preserving continuous scrolling after completion.
 
-Only transform and opacity animate during component construction. Bounds are measured once; no per-frame JavaScript or React updates drive the workers. Scenes clear on completion, resize, fast scroll, focus, reduced motion, unmount, or the desktop **Finish animation** button. That button reveals all remaining sections immediately. Rapid project changes replace the previous scene. A **1600ms** interaction pass checks the selected project without hiding already-readable copy or delaying selection.
+Only transform and opacity animate during component construction. Bounds are measured once; no per-frame JavaScript or React updates drive the workers. Scenes clear on completion, width changes, focus, reduced motion, unmount, or the desktop **Finish animation** button. That button reveals all remaining sections immediately. Rapid project changes replace the previous scene. A **1600ms** interaction pass checks the selected project without hiding already-readable copy or delaying selection.
 
 Mobile/touch retains the simpler CSS reveal without cursors. Reduced motion and focus remain immediate. All content stays server-rendered at final dimensions. No JavaScript means readable HTML and stacked projects. A blocked client bundle or stalled observer fails open after **1800ms**. The user's longer-build request supersedes the original sub-700ms completion target.
 
-One IntersectionObserver uses `rootMargin: "0px 0px -12% 0px"`. Hydrated sections are unobserved and do not replay. Scroll velocity at or above **1.5px/ms** bypasses intermediate animation for **160ms**; an in-flight assembly also completes immediately. Keyboard focus reveals its section. Reduced motion hydrates everything and stops assembly, scanlines, the cat and technology strip; toggling it during a session also works. Cleanup removes listeners, timers and observation.
+One IntersectionObserver uses `rootMargin: "0px 0px -12% 0px"`. Hydrated sections are unobserved and do not replay. A section begins only at **35% visibility** inside that observer region. Scrolling, including a fast fling, never finishes an active build. At zero intersection its timeline and lifecycle timer pause; returning to the entry threshold resumes the same animation objects and remaining duration. Hidden tabs pause too. Height-only browser chrome changes do not cancel work. This explicitly supersedes the original velocity-bypass requirement at the user’s request. Keyboard focus reveals its section. Reduced motion hydrates everything and stops assembly, scanlines, the cat and technology strip; toggling it during a session also works. Cleanup removes listeners, timers and observation.
 
 Project tabs share a grid cell so the largest original panel reserves the stage dimensions. Tabs support arrows/Home/End, semantic tab roles, selected state, polite announcements and `?project=mara` / `?project=up77` deep links. View Transitions commit synchronously, crossfade the stage and flash its frame for **160ms**; the no-API fallback updates directly and uses native frame/clip animation. Interaction timing stays separate (`interactionFrameMs: 120`, `detailMs: 150`) so project switching remains quick despite the longer section entrance. Rapid requests cancel older transitions and guard against stale commits. Reduced motion switches directly. Aetherius links to its real GitHub repository; Mara and UP77 remain private.
 
-Set `buildAnimationConfig.hud = false` to omit the inline header status. Its geometry is reserved, including its fixed-position dot, and it is hidden on mobile. Set `parallelCursors = false` to disable the three workers. They run only at desktop widths of at least 1024px with a fine, hover-capable pointer, and never with reduced motion. This explicitly follows the user’s later request for multiple PC cursors, superseding the original optional single-reticle limit. No pointer tracking loop is used. No modal, drawer, chat box or prompt UI was introduced.
+Set `buildAnimationConfig.hud = false` to omit the inline header status. Its geometry is reserved, including its fixed-position dot, and it is hidden on mobile. Set `parallelCursors = false` to disable the eight workers. They run only at desktop widths of at least 1024px with a fine, hover-capable pointer, and never with reduced motion. This explicitly follows the user’s later request for multiple PC cursors, superseding the original optional single-reticle limit. No pointer tracking loop is used. No modal, drawer, chat box or prompt UI was introduced.
 
 ## Content decisions
 
@@ -62,10 +62,11 @@ npm run test:browser
 npm run test:motion
 npm run test:components
 npm run test:assembly
+npm run test:viewport
 ```
 
 `PLAYWRIGHT_CHANNEL`, `PORTFOLIO_TEST_URL`, `PORTFOLIO_QA_DIR` override installed Chrome, the URL and artifacts. Default screenshots/results: `/tmp/portfolio-rebuild-qa/`. The browser suite measures CLS and all hero content becoming readable, verifies 375/768/1024/1440px, unchanged geometry, one observer, all original links, assets and local routes, native/fallback/rapid tab switching, keyboard/URL/deep links, slow/fast scroll, no replay, reduced-motion changes, cat pause, no JavaScript and client/observer failures. No email is sent.
 
 See the rebuild verification report for the exact final results, requested skill usage, screenshots, open TasteSkill findings and external-link limitations. These are local checks, not a deployment or a claim of user visual approval.
 
-Latest page-wide verification: `docs/audits/full-component-build.md`. The plan and user-approved project pilot are recorded in `docs/COMPONENT_ASSEMBLY_PLAN.md`. Earlier reports describe historical versions, including the rejected decorative cursor and swipe sequences.
+Latest viewport/busy-worker verification: `docs/audits/viewport-busy-build.md`. Earlier page-wide verification: `docs/audits/full-component-build.md`. The plan and user-approved project pilot are recorded in `docs/COMPONENT_ASSEMBLY_PLAN.md`. Earlier reports describe historical versions, including the rejected decorative cursor and swipe sequences.

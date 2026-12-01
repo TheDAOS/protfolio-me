@@ -1,0 +1,88 @@
+async (page) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("about:blank");
+  await page.addInitScript(() => {
+    window.__recordCadence = [];
+    let previous;
+    const tick = (t) => {
+      if (
+        previous &&
+        document.querySelector(
+          '[data-build-state="assembling"]:not([data-build-paused="true"])',
+        )
+      )
+        window.__recordCadence.push(t - previous);
+      previous = t;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await page.screencast.start({
+    path: "/tmp/portfolio-busy-qa/viewport-busy-build-60fps.webm",
+    size: { width: 1440, height: 900 },
+    fps: 60,
+  });
+  await page.goto("http://127.0.0.1:34174/");
+  const move = async (id, duration = 700) =>
+    page.evaluate(
+      ({ id, duration }) =>
+        new Promise((resolve) => {
+          const start = scrollY;
+          const destination =
+            id === "nudge"
+              ? 120
+              : Math.max(
+                  0,
+                  Math.min(
+                    document.getElementById(id).getBoundingClientRect().top +
+                      scrollY -
+                      80,
+                    document.documentElement.scrollHeight - innerHeight,
+                  ),
+                );
+          const epoch = performance.now();
+          const tick = (t) => {
+            const p = Math.min(1, (t - epoch) / duration);
+            scrollTo({
+              top: start + (destination - start) * (p * p * (3 - 2 * p)),
+              behavior: "instant",
+            });
+            if (p < 1) requestAnimationFrame(tick);
+            else resolve();
+          };
+          requestAnimationFrame(tick);
+        }),
+      { id, duration },
+    );
+  await page.waitForTimeout(2300);
+  await move("nudge", 500);
+  await page.waitForTimeout(3900);
+  await move("projects");
+  await page.waitForTimeout(1200);
+  await move("top");
+  await page.waitForTimeout(600);
+  await move("projects");
+  await page.waitForTimeout(6900);
+  await page.getByRole("tab", { name: /Mara/ }).click();
+  await page.waitForTimeout(1750);
+  await page.getByRole("tab", { name: /UP77/ }).click();
+  await page.waitForTimeout(1750);
+  await move("about");
+  await page.waitForTimeout(8100);
+  await move("contact");
+  await page.waitForTimeout(8100);
+  await page.screencast.stop();
+  return await page.evaluate(() => {
+    const a = window.__recordCadence.slice(5).sort((a, b) => a - b);
+    return {
+      frames: a.length,
+      medianMs: a[Math.floor(a.length * 0.5)],
+      p95Ms: a[Math.floor(a.length * 0.95)],
+      over25ms: a.filter((n) => n > 25).length,
+      maxMs: Math.max(...a),
+      states: [...document.querySelectorAll("[data-build-section]")].map(
+        (el) => ({ id: el.id, state: el.dataset.buildState }),
+      ),
+    };
+  });
+};

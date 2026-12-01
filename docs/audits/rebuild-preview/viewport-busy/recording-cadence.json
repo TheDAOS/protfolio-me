@@ -1,0 +1,25 @@
+{
+  "frames": 1858,
+  "medianMs": 16.69999999999891,
+  "p95Ms": 16.700000000004366,
+  "over25ms": 0,
+  "maxMs": 16.80000000000291,
+  "states": [
+    {
+      "id": "top",
+      "state": "hydrated"
+    },
+    {
+      "id": "projects",
+      "state": "hydrated"
+    },
+    {
+      "id": "about",
+      "state": "hydrated"
+    },
+    {
+      "id": "contact",
+      "state": "hydrated"
+    }
+  ]
+}

@@ -77,3 +77,9 @@ See `docs/audits/component-build.md`. The new project recipe has no clip-path ma
 ## Page-wide continuation
 
 The user’s “Yes looks good continue” approves the project pilot and authorizes expansion. The shared renderer preserves its operations. Hero now constructs text, button surfaces/labels/icons and individual technology items; About places its original companion after its surface; Contact builds social rows, names/handles, email and footer separately. The old mask planner and unused styles/tokens are removed. Current source map and tuning are in `docs/AGENTIC_BUILD.md`.
+
+## Revision: viewport ownership and busier construction
+
+The user reports that scroll velocity finishes builds and that entry happens too early. The original fast-scroll bypass is superseded by this correction. The revision starts sections at 35% intersection, keeps in-view work running at any scroll speed, and preserves offscreen work for exact resume. Eight roles replace three; faster cursor travel and separate text phrases, tab parts, icons, controls and baseline attachments provide more visible work. Existing content, palette, accessibility and Finish animation remain.
+
+Acceptance: reproduce a sliver entering without starting; scroll rapidly during a build without losing it; leave and return to the same timeline; keep unseen later chapters untouched. Verify at least six genuinely overlapping workers in recipes, cursor/media contact, original content and zero CLS. Record a fresh walkthrough with ordinary scroll speed and a leave/return sequence. See `docs/audits/viewport-busy-build.md`.

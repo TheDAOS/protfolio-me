@@ -144,17 +144,24 @@ try {
     await page.waitForFunction(
       () => document.activeElement.id === "main-content",
     );
-    for (
-      let step = 0;
-      step < 100 &&
-      (await page.locator("#contact").getAttribute("data-build-state")) !==
-        "hydrated";
-      step++
-    ) {
-      await page.evaluate(() => scrollBy({ top: 180, behavior: "instant" }));
-      await page.waitForTimeout(180);
+    // Visit each section. Offscreen work must not finish unseen anymore.
+    for (const id of ["projects", "about", "contact"]) {
+      await page.evaluate(
+        (id) =>
+          scrollTo({
+            top:
+              document.getElementById(id).getBoundingClientRect().top +
+              scrollY -
+              80,
+            behavior: "instant",
+          }),
+        id,
+      );
+      await page.waitForFunction(
+        (id) => document.getElementById(id).dataset.buildState === "hydrated",
+        id,
+      );
     }
-    await page.waitForTimeout(config.totalMs + 50);
     assert.deepEqual(
       await dimensions(page),
       before,
@@ -358,25 +365,32 @@ try {
     "Deep link",
   );
   await page.goto(url, { waitUntil: "networkidle" });
-  await page.evaluate(() => scrollTo({ top: 1500, behavior: "instant" }));
-  await page.waitForTimeout(80);
-  assert.equal(
-    await page.locator("#projects").getAttribute("data-build-state"),
-    "hydrated",
+  await page.evaluate(() =>
+    scrollTo({
+      top: document.querySelector("#projects").offsetTop - 80,
+      behavior: "instant",
+    }),
+  );
+  await page.waitForFunction(
+    () =>
+      document.querySelector("#projects").dataset.buildState === "assembling",
   );
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-  await page.waitForTimeout(80);
+  await page.waitForFunction(
+    () => document.querySelector("#projects").dataset.buildPaused === "true",
+  );
   assert.equal(
     await page.locator("#projects").getAttribute("data-build-state"),
-    "hydrated",
+    "assembling",
   );
+  await page.getByRole("button", { name: "Finish animation" }).click();
   await page.getByRole("button", { name: "Pause animation" }).click();
   const svg = page.locator(".companion-canvas svg");
   const frame = await svg.innerHTML();
   await page.waitForTimeout(200);
   assert.equal(await svg.innerHTML(), frame);
   results.push({
-    fastScroll: "snap within 80ms; no replay",
+    fastScroll: "does not complete construction; offscreen work pauses",
     catPause: "passed",
     deepLink: "passed",
   });

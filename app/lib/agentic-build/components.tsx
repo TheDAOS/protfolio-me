@@ -74,7 +74,7 @@ export function BuildWorkspace({ children }: { children: ReactNode }) {
           output.textContent = status.ready
             ? "workspace ready"
             : status.active
-              ? `assembling ${String(status.complete + 1).padStart(2, "0")}/${String(status.total).padStart(2, "0")}`
+              ? `assembling ${status.active.split(" // ")[0]}/${String(status.total).padStart(2, "0")}`
               : `${String(status.complete).padStart(2, "0")}/${String(status.total).padStart(2, "0")} assembled`;
         }
       }),

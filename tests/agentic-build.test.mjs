@@ -40,6 +40,8 @@ function fixture({
   const win = {
     document: root,
     scrollY: 0,
+    innerWidth: 1440,
+    innerHeight: 900,
     performance: { now: () => clock },
     matchMedia: () => media,
     setTimeout: (fn, delay) => {
@@ -77,7 +79,11 @@ function fixture({
   // Native observation always delivers an initial batch, even off-screen.
   if (observeCallback && !stalled)
     observeCallback(
-      sections.map((target) => ({ target, isIntersecting: false })),
+      sections.map((target, i) => ({
+        target,
+        isIntersecting: i === 0,
+        intersectionRatio: i === 0 ? 1 : 0,
+      })),
     );
   return {
     sections,
@@ -96,8 +102,14 @@ function fixture({
     get disconnected() {
       return disconnected;
     },
-    enter: (index) =>
-      observeCallback([{ isIntersecting: true, target: sections[index] }]),
+    enter: (index, ratio = 1) =>
+      observeCallback([
+        {
+          isIntersecting: ratio > 0,
+          intersectionRatio: ratio,
+          target: sections[index],
+        },
+      ]),
     tick(ms) {
       clock += ms;
       for (const [id, timer] of timers)
@@ -105,6 +117,10 @@ function fixture({
           timers.delete(id);
           timer.fn();
         }
+    },
+    hide(hidden) {
+      root.hidden = hidden;
+      listeners.get("visibilitychange")();
     },
     reduce() {
       media.matches = true;
@@ -134,18 +150,36 @@ test("one observer, immediate hero, extended settle, no replay and complete clea
   assert.equal(f.listeners.size, 0);
 });
 
-test("fast scroll hydrates newly intersected and already assembling sections immediately", () => {
+test("a section waits for meaningful visibility and scrolling never cancels work", () => {
   const f = fixture();
-  f.tick(20);
-  f.win.scrollY = 600;
-  f.listeners.get("scroll")();
+  f.enter(1, 0.01);
+  f.tick(500);
+  assert.equal(f.sections[1].dataset.buildState, "blueprint");
+  f.enter(1, 0.5);
+  f.win.scrollY = 1500;
+  f.listeners.get("scroll")?.();
+  assert.equal(f.sections[1].dataset.buildState, "assembling");
+  assert.equal(f.sections[0].dataset.buildState, "assembling");
+  assert.equal(f.sections[2].dataset.buildState, "blueprint");
+  f.stop();
+});
+
+test("offscreen work retains its remaining time and resumes without replay", () => {
+  const f = fixture();
   f.enter(1);
-  assert.equal(f.sections[0].dataset.buildState, "hydrated");
+  f.tick(1200);
+  f.enter(1, 0);
+  assert.equal(f.sections[1].dataset.buildPaused, "true");
+  f.tick(config.totalMs * 2);
+  assert.equal(f.sections[1].dataset.buildState, "assembling");
+  f.enter(1, 0.5);
+  assert.equal(f.sections[1].dataset.buildPaused, "false");
+  f.tick(config.totalMs - 1201);
+  assert.equal(f.sections[1].dataset.buildState, "assembling");
+  f.tick(1);
   assert.equal(f.sections[1].dataset.buildState, "hydrated");
-  assert.equal(f.timers.size, 0);
-  f.tick(config.velocityWindowMs + 1);
-  f.enter(2);
-  assert.equal(f.sections[2].dataset.buildState, "assembling");
+  f.enter(1);
+  assert.equal(f.sections[1].dataset.buildState, "hydrated");
   f.stop();
 });
 
@@ -217,4 +251,28 @@ test("Finish animation cancels active work and reveals all remaining sections", 
   assert.equal(f.timers.size, 0);
   f.stop();
   assert.equal(f.listeners.size, 0);
+});
+
+test("height-only browser chrome resizing does not stop a scroll build", () => {
+  const f = fixture();
+  f.enter(1);
+  f.win.innerHeight = 820;
+  f.listeners.get("resize")();
+  assert.equal(f.sections[1].dataset.buildState, "assembling");
+  f.win.innerWidth = 768;
+  f.listeners.get("resize")();
+  assert.equal(f.sections[1].dataset.buildState, "hydrated");
+  f.stop();
+});
+test("a hidden document suspends work and returns to the same remaining duration", () => {
+  const f = fixture();
+  f.enter(1);
+  f.tick(600);
+  f.hide(true);
+  f.tick(config.totalMs);
+  assert.equal(f.sections[1].dataset.buildState, "assembling");
+  f.hide(false);
+  f.tick(config.totalMs - 600);
+  assert.equal(f.sections[1].dataset.buildState, "hydrated");
+  f.stop();
 });

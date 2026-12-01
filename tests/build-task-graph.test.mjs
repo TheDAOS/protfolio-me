@@ -73,8 +73,14 @@ test("real project recipes cover all parts and fit the section lifecycle", async
     assert.ok(byId.image.start >= byId.surface.end);
     assert.ok(byId["action-label"].start >= byId.action.end);
     assert.ok(byId.action.start >= byId.image.end);
-    assert.equal(tasks.filter((t) => t.kind === "copy").length, copies);
-    assert.equal(tasks.filter((t) => t.kind === "chip").length, chips);
+    assert.equal(
+      tasks.filter((t) => t.kind === "copy" && t.id.startsWith("copy-")).length,
+      copies,
+    );
+    assert.equal(
+      tasks.filter((t) => t.kind === "chip" && t.id.startsWith("chip-")).length,
+      chips,
+    );
     assert.ok(
       Math.max(...tasks.map((t) => t.end)) <=
         config.totalMs - config.componentHoldMs,

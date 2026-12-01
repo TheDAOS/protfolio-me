@@ -22,7 +22,7 @@ try {
   });
   await page.goto(url);
   await page.waitForFunction(
-    () => document.querySelectorAll(".build-cursor").length === 3,
+    () => document.querySelectorAll(".build-cursor").length === 8,
   );
   assert.equal(
     await page
@@ -46,7 +46,7 @@ try {
   // Mid-flight user preference and viewport changes must remove the entire scene.
   await page.reload();
   await page.waitForFunction(
-    () => document.querySelectorAll(".build-cursor").length === 3,
+    () => document.querySelectorAll(".build-cursor").length === 8,
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.waitForFunction(() => !document.querySelector(".build-cursor"));
@@ -54,7 +54,7 @@ try {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.reload();
   await page.waitForFunction(
-    () => document.querySelectorAll(".build-cursor").length === 3,
+    () => document.querySelectorAll(".build-cursor").length === 8,
   );
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.waitForFunction(() => !document.querySelector(".build-cursor"));
@@ -64,14 +64,18 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.reload();
   await page.waitForFunction(
-    () => document.querySelectorAll(".build-cursor").length === 3,
+    () => document.querySelectorAll(".build-cursor").length === 8,
   );
   await page.evaluate(() => scrollTo(0, 1800));
   await page.waitForTimeout(100);
-  assert.equal(await page.locator(".build-cursor").count(), 0);
+  assert.equal(
+    await page.locator("#top").getAttribute("data-build-paused"),
+    "true",
+  );
+  assert.equal(await page.locator("#top .build-cursor").count(), 8);
   await page.getByRole("tab", { name: /Mara/ }).click();
   await page.waitForFunction(
-    () => document.querySelectorAll("#projects .build-cursor").length === 3,
+    () => document.querySelectorAll("#projects .build-cursor").length === 8,
   );
   await page.getByRole("tab", { name: /UP77/ }).click();
   await page.waitForTimeout(config.interactionBuildMs + 400);
@@ -79,7 +83,7 @@ try {
   // Every desktop section now runs real component tasks, never content masks.
   await page.goto(url);
   await page.waitForFunction(
-    () => document.querySelectorAll("#top .build-cursor").length === 3,
+    () => document.querySelectorAll("#top .build-cursor").length === 8,
   );
   const construction = await page.evaluate(() => {
     const animations = document
@@ -87,7 +91,7 @@ try {
       .filter((a) => a.id.startsWith("component:"));
     animations.forEach((a) => {
       a.pause();
-      a.currentTime = 900;
+      a.currentTime = 400;
     });
     const opacity = (name) =>
       Number(
@@ -123,7 +127,7 @@ try {
     construction,
     cadence,
     checks:
-      "desktop concurrency, completion cleanup, live reduced motion, resize, tablet exclusion, fast scroll and rapid tab cleanup passed",
+      "desktop concurrency, completion cleanup, live reduced motion, resize, tablet exclusion, scroll preservation and rapid tab cleanup passed",
   };
   writeFileSync(
     `${output}/parallel-results.json`,

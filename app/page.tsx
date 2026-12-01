@@ -14,6 +14,7 @@ import cat from "@/lottie/cat.json";
 import { portfolio as data } from "./portfolio-data.mjs";
 import { BuildSection, BuildWorkspace } from "./lib/agentic-build/components";
 import { startComponentBuild } from "./lib/agentic-build/component-build.mjs";
+import { splitBuildCopy } from "./lib/agentic-build/construction-tasks.mjs";
 import { buildAnimationConfig as config } from "./lib/agentic-build/config.mjs";
 import { setupDesktopStripFallback } from "./tech-strip-fallback.mjs";
 
@@ -22,7 +23,7 @@ const slugs = data.projects.map((project) => project.title.toLowerCase());
 function CopyParts({ text }: { text: string }) {
   return (
     <>
-      {text.split(/(?<=, )/).map((part, index) => (
+      {splitBuildCopy(text).map((part, index) => (
         <span key={index} data-component-part="copy">
           {part}
         </span>
@@ -251,7 +252,7 @@ function ProjectStage() {
             <span className="tab-number" aria-hidden="true">
               0{index + 1}
             </span>
-            <span>{project.title}</span>
+            <span className="tab-title">{project.title}</span>
             <span className="tab-status">{project.status}</span>
             <span className="tab-cross" aria-hidden="true">
               +
@@ -281,7 +282,7 @@ function ProjectStage() {
               </div>
               <h3 data-component-part="title">{project.title}</h3>
               <p className="project-description">
-                {project.desc.split(/(?<=, )/).map((part, index) => (
+                {splitBuildCopy(project.desc).map((part, index) => (
                   <span key={index} data-component-part="copy">
                     {part}
                   </span>
@@ -500,7 +501,13 @@ export default function Home() {
             data-build-label="heading"
           >
             <SectionIndex number="03" label="About me" />
-            <h2 data-component-part="heading">{data.aboutGreeting}</h2>
+            <h2 data-component-part="heading">
+              {splitBuildCopy(data.aboutGreeting).map((part, index) => (
+                <span key={index} data-component-part="heading-word">
+                  {part}
+                </span>
+              ))}
+            </h2>
           </div>
           <div className="about-grid">
             <div
@@ -510,7 +517,12 @@ export default function Home() {
             >
               <p className="about-role" data-component-part="role">
                 {data.aboutBefore}{" "}
-                <a className="link" href={data.companyUrl} {...external}>
+                <a
+                  className="link"
+                  data-component-part="about-company"
+                  href={data.companyUrl}
+                  {...external}
+                >
                   {data.company}
                 </a>
                 .

@@ -1,195 +1,66 @@
-import { buildAnimationConfig as config } from "./config.mjs";
-import { scheduleBuildTasks } from "./task-graph.mjs";
+import {
+  taskBuilder,
+  finishTasks,
+  workerNames,
+} from "./construction-tasks.mjs";
 import { projectBuildTasks } from "./project-tasks.mjs";
 
-/** Distinct page recipes share only their operations, not their choreography. */
 export function sectionBuildTasks(id, counts = {}) {
-  const tasks = [];
-  const add = (
-    id,
-    worker,
-    kind,
-    target,
-    after = [],
-    duration = config.componentTextMs,
-  ) => tasks.push({ id, worker, kind, target, after, duration });
-  const copy = counts.copy || 0;
+  const { tasks, add } = taskBuilder();
+  const copy = (after) => {
+    let previous = after;
+    for (let i = 0; i < (counts.copy || 0); i++)
+      previous = add(`copy-${i}`, 3, "copy", `copy-${i}`, [previous]);
+    return previous;
+  };
+  add("rails", 0, "rails", "stage");
   if (id === "top") {
-    add("rails", 0, "rails", "stage", [], config.componentRailsMs);
-    add("name", 1, "text", "name", [], config.componentHeadingMs);
-    add("role-first", 1, "copy", "role-first", ["name"]);
-    add("role-second", 1, "copy", "role-second", ["role-first"]);
-    add("company", 1, "text", "company", ["role-second"]);
-    let previous = "rails";
-    for (let i = 0; i < copy; i++) {
-      const key = `copy-${i}`;
-      add(key, 2, "copy", key, [previous]);
-      previous = key;
-    }
-    add(
-      "primary",
-      2,
-      "control",
-      "primary",
-      [previous],
-      config.componentActionMs,
-    );
-    add("primary-label", 1, "text", "primary-label", ["primary"]);
-    add(
-      "primary-icon",
-      0,
-      "chip",
-      "primary-icon",
-      ["primary"],
-      config.componentChipMs,
-    );
-    add(
-      "resume",
-      2,
-      "control",
-      "resume",
-      ["primary"],
-      config.componentActionMs,
-    );
-    add("resume-label", 1, "text", "resume-label", ["resume"]);
+    add("name", 1, "text");
+    add("role-first", 2, "copy", "role-first", ["rails"]);
+    add("role-second", 2, "copy", "role-second", ["role-first"]);
+    add("company", 2, "text", "company", ["role-second"]);
+    copy("rails");
+    add("primary", 4, "control", "primary", ["rails"]);
+    add("primary-label", 1, "copy", "primary-label", ["primary"]);
+    add("primary-icon", 5, "chip", "primary-icon", ["primary"]);
+    add("resume", 4, "control", "resume", ["primary"]);
+    add("resume-label", 1, "copy", "resume-label", ["resume"]);
     add("toolkit-label", 0, "text", "toolkit-label", ["rails"]);
-    previous = "toolkit-label";
-    for (let i = 0; i < (counts.technologies || 0); i++) {
-      const key = `technology-${i}`;
-      add(key, 0, "chip", key, [previous], config.componentChipMs);
-      previous = key;
-    }
-    add(
-      "verify",
-      0,
-      "verify",
-      "toolkit",
-      [previous, "resume-label", "primary-icon"],
-      config.componentVerifyMs,
-    );
+    for (let i = 0; i < (counts.technologies || 0); i++)
+      add(`technology-${i}`, 5, "chip", `technology-${i}`, ["toolkit-label"]);
   } else if (id === "about") {
-    add("rails", 0, "rails", "stage", [], config.componentRailsMs);
-    add("heading", 1, "text", "heading", [], config.componentHeadingMs);
-    add("role", 1, "text", "role", ["heading"]);
-    add(
-      "companion-surface",
-      0,
-      "surface",
-      "companion-surface",
-      ["rails"],
-      config.componentSurfaceMs,
-    );
-    add(
-      "companion",
-      2,
-      "media",
-      "companion",
-      ["companion-surface"],
-      config.componentMediaMs,
-    );
-    let previous = "role";
-    for (let i = 0; i < copy; i++) {
-      const key = `copy-${i}`;
-      add(key, 1, "copy", key, [previous]);
-      previous = key;
-    }
-    add(
-      "signature",
-      1,
-      "chip",
-      "signature",
-      [previous],
-      config.componentChipMs,
-    );
-    add(
-      "pause",
-      0,
-      "control",
-      "pause",
-      ["companion"],
-      config.componentActionMs,
-    );
-    add("pause-label", 1, "text", "pause-label", ["pause", "signature"]);
-    add(
-      "verify",
-      0,
-      "verify",
-      "stage",
-      ["pause-label"],
-      config.componentVerifyMs,
-    );
+    add("heading", 1, "text");
+    add("role", 5, "text", "role", ["rails"]);
+    add("companion-surface", 0, "surface", "companion-surface", ["rails"]);
+    add("companion", 2, "media", "companion", ["companion-surface"]);
+    for (let i = 0; i < (counts.headingWords || 2); i++)
+      add(`heading-word-${i}`, 1, "copy", `heading-word-${i}`, ["heading"]);
+    add("about-company", 5, "copy", "about-company", ["role"]);
+    const last = copy("heading");
+    add("signature", 5, "chip", "signature", [last]);
+    add("pause", 4, "control", "pause", ["companion-surface"]);
+    add("pause-label", 1, "copy", "pause-label", ["pause", "companion"]);
   } else if (id === "contact") {
-    add("rails", 0, "rails", "stage", [], config.componentRailsMs);
-    add("heading", 1, "text", "heading", [], config.componentHeadingMs);
-    add("plus", 0, "control", "plus", ["rails"], config.componentActionMs);
-    add("plus-icon", 2, "chip", "plus-icon", ["plus"], config.componentChipMs);
-    let previous = "heading";
-    for (let i = 0; i < copy; i++) {
-      const key = `copy-${i}`;
-      add(key, 1, "copy", key, [previous]);
-      previous = key;
-    }
-    add("email", 0, "control", "email", [previous], config.componentActionMs);
-    add("email-label", 1, "text", "email-label", ["email"]);
-    add(
-      "email-icon",
-      1,
-      "chip",
-      "email-icon",
-      ["email-label"],
-      config.componentChipMs,
-    );
-    let last = "rails",
-      lastHandle = "plus-icon";
+    add("heading", 1, "text");
+    add("plus", 0, "control", "plus", ["rails"]);
+    add("plus-icon", 5, "chip", "plus-icon", ["plus"]);
+    copy("heading");
+    add("email", 4, "control", "email", ["rails"]);
+    add("email-label", 1, "copy", "email-label", ["email"]);
+    add("email-icon", 5, "chip", "email-icon", ["email"]);
+    let last = "rails";
     for (let i = 0; i < (counts.socials || 0); i++) {
-      const key = `social-${i}`;
-      add(key, 0, "row", key, [last], config.componentActionMs);
-      last = key;
-      const label = `social-label-${i}`,
-        handle = `social-handle-${i}`;
-      add(label, 2, "text", label, [key, lastHandle]);
-      add(handle, 2, "copy", handle, [label]);
-      lastHandle = handle;
+      last = add(`social-${i}`, 0, "row", `social-${i}`, ["rails"]);
+      add(`social-label-${i}`, 2, "text", `social-label-${i}`, [last]);
+      add(`social-handle-${i}`, 2, "copy", `social-handle-${i}`, [
+        `social-label-${i}`,
+      ]);
     }
-    add(
-      "footer-mark",
-      0,
-      "chip",
-      "footer-mark",
-      [last],
-      config.componentChipMs,
-    );
-    add("footer-copy", 1, "text", "footer-copy", ["footer-mark", "email-icon"]);
-    add(
-      "footer-back",
-      2,
-      "control",
-      "footer-back",
-      ["footer-mark", lastHandle],
-      config.componentActionMs,
-    );
-    add(
-      "verify",
-      0,
-      "verify",
-      "stage",
-      ["footer-copy", "footer-back"],
-      config.componentVerifyMs,
-    );
+    add("footer-mark", 5, "chip", "footer-mark", [last]);
+    add("footer-copy", 1, "copy", "footer-copy", ["footer-mark"]);
+    add("footer-back", 4, "control", "footer-back", ["footer-mark"]);
   } else return [];
-  const scheduled = scheduleBuildTasks(tasks);
-  const available =
-    config.totalMs - config.componentHoldMs - config.cursorExitMs;
-  const scale = Math.min(
-    1,
-    available / Math.max(...scheduled.map((t) => t.end)),
-  );
-  return scheduled.map((t) => ({
-    ...t,
-    start: t.start * scale,
-    end: t.end * scale,
-    duration: t.duration * scale,
-  }));
+  return finishTasks(tasks);
 }
 
 export function collectSectionScene(section, interaction = false) {
@@ -200,7 +71,7 @@ export function collectSectionScene(section, interaction = false) {
   ];
   let elements = {},
     tasks,
-    workerNames = ["layout.01", "type.02", "media.03"];
+    names = workerNames;
   const mirrors = new Map();
   if (section.id === "projects") {
     const panel = query(".work-panel.is-active");
@@ -222,7 +93,20 @@ export function collectSectionScene(section, interaction = false) {
       chips = [...panel.querySelectorAll('[data-component-part="chip"]')];
     copies.forEach((el, i) => (elements[`copy-${i}`] = el));
     chips.forEach((el, i) => (elements[`chip-${i}`] = el));
-    tasks = projectBuildTasks(copies.length, chips.length, interaction);
+    const tabs = [...query(".project-tabs").querySelectorAll("button")];
+    tabs.forEach((el, i) => {
+      elements[`tab-${i}`] = el;
+      elements[`tab-label-${i}`] = el.querySelector(".tab-title");
+      elements[`tab-cross-${i}`] = el.querySelector(".tab-cross");
+      elements[`tab-number-${i}`] = el.querySelector(".tab-number");
+      elements[`tab-status-${i}`] = el.querySelector(".tab-status");
+    });
+    tasks = projectBuildTasks(
+      copies.length,
+      chips.length,
+      interaction,
+      tabs.length,
+    );
   } else {
     const copies = list("copy");
     copies.forEach((el, i) => (elements[`copy-${i}`] = el));
@@ -258,7 +142,6 @@ export function collectSectionScene(section, interaction = false) {
         copy: copies.length,
         technologies: technologies.length,
       });
-      workerNames = ["layout.01", "type.02", "controls.03"];
     } else if (section.id === "about") {
       elements.stage = query(".about-grid");
       for (const key of [
@@ -267,11 +150,17 @@ export function collectSectionScene(section, interaction = false) {
         "companion-surface",
         "companion",
         "signature",
+        "about-company",
         "pause",
         "pause-label",
       ])
         elements[key] = part(key);
-      tasks = sectionBuildTasks("about", { copy: copies.length });
+      const words = list("heading-word");
+      words.forEach((el, i) => (elements[`heading-word-${i}`] = el));
+      tasks = sectionBuildTasks("about", {
+        copy: copies.length,
+        headingWords: words.length,
+      });
     } else if (section.id === "contact") {
       elements.stage = query(".contact-body");
       for (const key of [
@@ -296,8 +185,7 @@ export function collectSectionScene(section, interaction = false) {
         copy: copies.length,
         socials: socials.length,
       });
-      workerNames = ["layout.01", "type.02", "links.03"];
     } else return null;
   }
-  return { elements, tasks, workerNames, mirrors };
+  return { elements, tasks, workerNames: names, mirrors };
 }

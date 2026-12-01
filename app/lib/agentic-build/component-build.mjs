@@ -7,6 +7,13 @@ export function stopComponentBuild(section) {
   scenes.get(section)?.();
 }
 
+export function pauseComponentBuild(section) {
+  scenes.get(section)?.pause();
+}
+export function resumeComponentBuild(section) {
+  scenes.get(section)?.resume();
+}
+
 export function startComponentBuild(win, section, interaction = false) {
   stopComponentBuild(section);
   const workspace = section?.querySelector("[data-build-workspace]");
@@ -21,7 +28,12 @@ export function startComponentBuild(win, section, interaction = false) {
     return;
   const scene = collectSectionScene(section, interaction);
   if (!scene || Object.values(scene.elements).some((el) => !el)) return;
-  const { elements, tasks, mirrors = new Map(), workerNames } = scene;
+  const {
+    elements,
+    tasks: plannedTasks,
+    mirrors = new Map(),
+    workerNames,
+  } = scene;
   // Freeze only the assembling toolkit, then measure all of its final boxes together.
   section.dataset.buildDriven = "true";
   section.dataset.buildRecipe = "components";
@@ -41,10 +53,15 @@ export function startComponentBuild(win, section, interaction = false) {
           baseline: {
             x: first.x - origin.x + 4,
             y: first.bottom - origin.y - 4,
+            width: first.width,
           },
         },
       ];
     }),
+  );
+  // Responsive-only hidden details have no physical work location. Keep schedule dependencies, skip their rendering.
+  const tasks = plannedTasks.filter(
+    (t) => boxes[t.target].width > 0 && boxes[t.target].height > 0,
   );
   const total = interaction ? config.interactionBuildMs : config.totalMs;
   const doc = section.ownerDocument,
@@ -57,6 +74,17 @@ export function startComponentBuild(win, section, interaction = false) {
     animations.forEach((a) => a.cancel());
     workspace.replaceChildren();
     workspace.dataset.active = "false";
+  };
+  let suspended = [];
+  cleanup.pause = () => {
+    suspended = animations.filter(
+      (a) => a.playState === "running" || a.pending,
+    );
+    suspended.forEach((a) => a.pause());
+  };
+  cleanup.resume = () => {
+    suspended.forEach((a) => a.play());
+    suspended = [];
   };
   scenes.set(section, cleanup);
   section.dataset.buildDriven = "true";
@@ -116,7 +144,8 @@ export function startComponentBuild(win, section, interaction = false) {
     { x: box.x + box.width, y: box.y, width: 1, height: box.height, axis: "Y" },
     { x: box.x, y: box.y + box.height, width: box.width, height: 1, axis: "X" },
   ];
-  const cursorFrames = [[], [], []];
+  const cursorFrames = workerNames.map(() => []);
+  const workerEnds = workerNames.map(() => 0);
   let previousPoints = workerNames.map(() => null);
   const cursorPoint = (task) => {
     const b = boxes[task.target];
@@ -140,12 +169,19 @@ export function startComponentBuild(win, section, interaction = false) {
       x: destination.x - 18,
       y: destination.y - 18,
     };
+    const idle = task.start - workerEnds[task.worker] > config.workerIdleMs;
+    if (points.length && idle)
+      points.push({
+        offset: (workerEnds[task.worker] + config.workerIdleMs) / total,
+        transform: translate(from),
+        opacity: 0,
+      });
     if (!points.length)
       points.push({ offset: 0, transform: translate(from), opacity: 0 });
     points.push({
       offset: task.start / total,
       transform: translate(from),
-      opacity: previousPoints[task.worker] ? 1 : 0,
+      opacity: previousPoints[task.worker] && !idle ? 1 : 0,
     });
     if (task.kind === "media") {
       const scale = config.componentMediaScale,
@@ -237,6 +273,32 @@ export function startComponentBuild(win, section, interaction = false) {
             task.kind === "rails" ? 0.4 : 0.7,
           );
         }
+      } else if (task.kind === "bind") {
+        // Attach a baseline guide to the component that just completed; no decorative roaming.
+        const x = b.baseline.x,
+          y = b.baseline.y + 5;
+        const width = Math.max(8, Math.min(b.width, b.baseline.width) - 8);
+        const guide = add(
+          "i",
+          `component-rail component-bind agent-${task.worker}`,
+          { x, y, width, height: 1 },
+        );
+        points[points.length - 1].transform = translate({ x, y });
+        points[points.length - 1].easing = ease;
+        destination.x = x + width;
+        destination.y = y;
+        animate(
+          guide,
+          [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+          actionMs,
+          actionAt,
+        );
+        visibility(
+          guide,
+          actionAt,
+          Math.min(total, task.end + config.workerIdleMs),
+          0.7,
+        );
       } else if (task.kind === "surface") {
         points[points.length - 1].transform = translate({
           x: destination.x,
@@ -333,7 +395,7 @@ export function startComponentBuild(win, section, interaction = false) {
           actionAt,
         );
       }
-      if (!["rails", "verify", "inspect"].includes(task.kind)) {
+      if (!["rails", "verify", "inspect", "bind"].includes(task.kind)) {
         const tap = add("i", `component-contact agent-${task.worker}`, {
           x: destination.x - 5,
           y: destination.y - 5,
@@ -358,8 +420,9 @@ export function startComponentBuild(win, section, interaction = false) {
       opacity: 1,
     });
     previousPoints[task.worker] = destination;
+    workerEnds[task.worker] = task.end;
   }
-  for (let worker = 0; worker < 3; worker++) {
+  for (let worker = 0; worker < workerNames.length; worker++) {
     const frames = cursorFrames[worker];
     if (!frames.length) continue;
     const cursor = add("div", `build-cursor component-cursor agent-${worker}`);
@@ -371,13 +434,9 @@ export function startComponentBuild(win, section, interaction = false) {
     label.textContent = workerNames[worker];
     cursor.append(label);
     const final = previousPoints[worker];
+    const doneAt = Math.min(total, workerEnds[worker] + config.workerIdleMs);
     frames.push(
-      {
-        offset:
-          (total - config.cursorExitMs * (total / config.totalMs)) / total,
-        transform: translate(final),
-        opacity: 1,
-      },
+      { offset: doneAt / total, transform: translate(final), opacity: 0 },
       { offset: 1, transform: translate(final), opacity: 0 },
     );
     const normalized = [

@@ -1,3 +1,4 @@
+import { projectBuildTasks } from "../app/lib/agentic-build/project-tasks.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -21,7 +22,18 @@ try {
     () =>
       document.querySelector("#projects").dataset.buildRecipe === "components",
   );
-  const construction = await page.evaluate(() => {
+  const counts = await page.locator("#projects .is-active").evaluate((el) => ({
+    copy: el.querySelectorAll('[data-component-part="copy"]').length,
+    chips: el.querySelectorAll('[data-component-part="chip"]').length,
+  }));
+  const tasks = projectBuildTasks(counts.copy, counts.chips);
+  const task = (id) => tasks.find((t) => t.id === id);
+  const samples = {
+    surface: task("surface").start + task("surface").duration * 0.6,
+    copy: task("copy-2").start,
+    media: task("image").start + task("image").duration * 0.5,
+  };
+  const construction = await page.evaluate((samples) => {
     const root = document.querySelector("#projects");
     const all = document
       .getAnimations()
@@ -43,11 +55,11 @@ try {
       [...root.querySelectorAll('.is-active [data-component-part="copy"]')].map(
         (el) => Number(getComputedStyle(el).opacity),
       );
-    at(1200);
+    at(samples.surface);
     const surface = root
         .querySelector(".is-active .project-image")
         .getBoundingClientRect(),
-      layout = tip("layout.01");
+      layout = tip("frame.01");
     const surfaceError = Math.hypot(
       layout.x - surface.right,
       layout.y - surface.bottom,
@@ -55,9 +67,9 @@ try {
     const mediaBeforeSlot = Number(
       getComputedStyle(root.querySelector(".is-active img")).opacity,
     );
-    at(2000);
+    at(samples.copy);
     const partialCopy = current();
-    at(2600);
+    at(samples.media);
     const img = root.querySelector(".is-active img"),
       r = img.getBoundingClientRect(),
       media = tip("media.03");
@@ -77,7 +89,7 @@ try {
       imageScale,
       swipe,
     };
-  });
+  }, samples);
   assert.ok(construction.surfaceError < 1, JSON.stringify(construction));
   assert.equal(construction.mediaBeforeSlot, 0);
   assert.ok(
@@ -109,7 +121,7 @@ try {
   );
   await page.reload();
   await page.waitForFunction(
-    () => document.querySelectorAll("#projects .build-cursor").length === 3,
+    () => document.querySelectorAll("#projects .build-cursor").length === 8,
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.waitForFunction(

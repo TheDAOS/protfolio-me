@@ -1756,3 +1756,31 @@ html[data-build-motion="on"] [data-build-driven="true"] .build-media {
   animation: none !important;
   transform: translateX(0) !important;
 }
+
+/* Offscreen construction keeps its progress, rather than finishing unseen. */
+[data-build-paused="true"] *,
+[data-build-paused="true"] > .build-overlay {
+  animation-play-state: paused !important;
+}
+
+/* Eight compact workers keep their roles legible without larger floating panels. */
+.agent-3,
+.agent-6 {
+  color: var(--ink);
+}
+.agent-4,
+.agent-7 {
+  color: var(--p-accent);
+}
+.agent-5 {
+  color: color-mix(in srgb, var(--p-accent) 60%, var(--ink));
+}
+.component-cursor .cursor-label {
+  font-size: 10px;
+  padding: 3px 6px;
+}
+.agent-3 .cursor-label,
+.agent-5 .cursor-label,
+.agent-7 .cursor-label {
+  top: 22px;
+}

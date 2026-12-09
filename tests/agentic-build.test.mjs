@@ -8,6 +8,9 @@ function fixture({
   observer = true,
   failOpen = false,
   stalled = false,
+  sectionHeight = 900,
+  viewportHeight = 900,
+  viewportWidth = 1440,
 } = {}) {
   let clock = 0;
   const timers = new Map(),
@@ -19,8 +22,19 @@ function fixture({
       buildState: index ? "blueprint" : "assembling",
       ...(index ? {} : { buildImmediate: "" }),
     },
+    getBoundingClientRect: () => ({ height: sectionHeight }),
     querySelector: () => null,
   }));
+  const markers = sections.map((section) => {
+    const marker = {
+      dataset: { buildEntry: "" },
+      parentElement: section,
+      style: {},
+    };
+    section.querySelector = (selector) =>
+      selector === "[data-build-entry]" ? marker : null;
+    return marker;
+  });
   const media = {
     matches: reduced,
     addEventListener: (name, fn) => mediaListeners.set(name, fn),
@@ -40,8 +54,8 @@ function fixture({
   const win = {
     document: root,
     scrollY: 0,
-    innerWidth: 1440,
-    innerHeight: 900,
+    innerWidth: viewportWidth,
+    innerHeight: viewportHeight,
     performance: { now: () => clock },
     matchMedia: () => media,
     setTimeout: (fn, delay) => {
@@ -81,12 +95,17 @@ function fixture({
     observeCallback(
       sections.map((target, i) => ({
         target,
+        boundingClientRect: { top: i ? 900 : 0 },
+        rootBounds: { top: 0 },
+        intersectionRect: { height: i ? 0 : viewportHeight },
         isIntersecting: i === 0,
         intersectionRatio: i === 0 ? 1 : 0,
       })),
     );
   return {
     sections,
+    markers,
+    observe: (entries) => observeCallback(entries),
     win,
     listeners,
     observed,
@@ -108,6 +127,14 @@ function fixture({
           isIntersecting: ratio > 0,
           intersectionRatio: ratio,
           target: sections[index],
+          boundingClientRect: { top: 100 },
+          rootBounds: { top: 0 },
+          intersectionRect: { height: ratio * sectionHeight },
+        },
+        {
+          isIntersecting: ratio > 0,
+          intersectionRatio: Math.min(1, ratio / config.entryVisibleRatio),
+          target: markers[index],
         },
       ]),
     tick(ms) {
@@ -134,12 +161,12 @@ test("one observer, immediate hero, extended settle, no replay and complete clea
   assert.equal(f.observers, 1);
   assert.equal(f.options.rootMargin, "0px 0px -12% 0px");
   assert.equal(f.sections[0].dataset.buildState, "assembling");
-  f.tick(config.totalMs);
+  f.tick(config.mobileTotalMs);
   assert.equal(f.sections[0].dataset.buildState, "hydrated");
   assert.equal(f.observed.has(f.sections[0]), false);
   f.enter(1);
   assert.equal(f.sections[1].dataset.buildState, "assembling");
-  f.tick(config.totalMs - 1);
+  f.tick(config.mobileTotalMs - 1);
   assert.equal(f.sections[1].dataset.buildState, "assembling");
   f.tick(1);
   assert.equal(f.sections[1].dataset.buildState, "hydrated");
@@ -170,11 +197,11 @@ test("offscreen work retains its remaining time and resumes without replay", () 
   f.tick(1200);
   f.enter(1, 0);
   assert.equal(f.sections[1].dataset.buildPaused, "true");
-  f.tick(config.totalMs * 2);
+  f.tick(config.mobileTotalMs * 2);
   assert.equal(f.sections[1].dataset.buildState, "assembling");
   f.enter(1, 0.5);
   assert.equal(f.sections[1].dataset.buildPaused, "false");
-  f.tick(config.totalMs - 1201);
+  f.tick(config.mobileTotalMs - 1201);
   assert.equal(f.sections[1].dataset.buildState, "assembling");
   f.tick(1);
   assert.equal(f.sections[1].dataset.buildState, "hydrated");
@@ -228,9 +255,9 @@ test("a stalled observer fails open without polling or a second observer", () =>
 test("extended assembly remains active through content and resolve stages", () => {
   const f = fixture();
   f.enter(1);
-  f.tick(config.resolveAtMs);
+  f.tick(config.mobileResolveAtMs);
   assert.equal(f.sections[1].dataset.buildState, "assembling");
-  f.tick(config.totalMs - config.resolveAtMs - 1);
+  f.tick(config.mobileTotalMs - config.mobileResolveAtMs - 1);
   assert.equal(f.sections[1].dataset.buildState, "assembling");
   f.tick(1);
   assert.equal(f.sections[1].dataset.buildState, "hydrated");
@@ -238,7 +265,7 @@ test("extended assembly remains active through content and resolve stages", () =
     config.contentDelayMs +
       config.contentMs +
       config.maxStaggerItems * config.staggerMs <
-      config.totalMs,
+      config.mobileTotalMs,
   );
   f.stop();
 });
@@ -269,10 +296,75 @@ test("a hidden document suspends work and returns to the same remaining duration
   f.enter(1);
   f.tick(600);
   f.hide(true);
-  f.tick(config.totalMs);
+  f.tick(config.mobileTotalMs);
   assert.equal(f.sections[1].dataset.buildState, "assembling");
   f.hide(false);
-  f.tick(config.totalMs - 600);
+  f.tick(config.mobileTotalMs - 600);
   assert.equal(f.sections[1].dataset.buildState, "hydrated");
+  f.stop();
+});
+
+test("short landscape uses a bounded entry marker and direct mid-section jumps start", () => {
+  const f = fixture({
+    sectionHeight: 1342,
+    viewportHeight: 390,
+    viewportWidth: 844,
+  });
+  assert.ok(parseFloat(f.markers[1].style.height) < 102);
+  assert.deepEqual(f.options.threshold, [0, 1]);
+  f.observe([
+    { target: f.markers[1], isIntersecting: true, intersectionRatio: 1 },
+  ]);
+  assert.equal(f.sections[1].dataset.buildState, "assembling");
+  f.tick(config.mobileTotalMs);
+  assert.equal(f.sections[1].dataset.buildState, "hydrated");
+  assert.equal(f.observed.has(f.markers[1]), false);
+  f.observe([
+    {
+      target: f.sections[2],
+      isIntersecting: true,
+      intersectionRatio: 0.2,
+      boundingClientRect: { top: -200 },
+      rootBounds: { top: 0 },
+      intersectionRect: { height: 280 },
+    },
+  ]);
+  assert.equal(f.sections[2].dataset.buildState, "assembling");
+  f.stop();
+});
+
+test("returning to a visible tab does not start a section seen only as a sliver", () => {
+  const f = fixture();
+  f.enter(1, 0.01);
+  f.hide(true);
+  f.hide(false);
+  assert.equal(f.sections[1].dataset.buildState, "blueprint");
+  f.enter(1, 0.5);
+  assert.equal(f.sections[1].dataset.buildState, "assembling");
+  f.stop();
+});
+
+test("a fast fling past a partly visible marker still starts the visible section", () => {
+  const f = fixture({
+    sectionHeight: 1342,
+    viewportHeight: 390,
+    viewportWidth: 844,
+  });
+  f.enter(1, 0.01);
+  f.sections[1].getBoundingClientRect = () => ({
+    top: -200,
+    bottom: 1142,
+    height: 1342,
+  });
+  f.observe([
+    {
+      target: f.markers[1],
+      isIntersecting: false,
+      intersectionRatio: 0,
+      boundingClientRect: { bottom: -100 },
+      rootBounds: { top: 0, bottom: 289 },
+    },
+  ]);
+  assert.equal(f.sections[1].dataset.buildState, "assembling");
   f.stop();
 });

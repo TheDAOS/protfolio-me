@@ -19,6 +19,21 @@ export function setupBuildEngine(win, root, onStatus) {
   let observer;
   let observerHealthTimer;
   const visible = new Map();
+  const eligible = new Set();
+  const markers = new Map(
+    sections.map((el) => [el, el.querySelector("[data-build-entry]")]),
+  );
+  const sizeMarkers = () => {
+    // Percentage root margins resolve against viewport width, not height.
+    const available = Math.max(
+      1,
+      win.innerHeight - win.innerWidth * config.entryBottomMarginRatio,
+    );
+    for (const [el, marker] of markers) {
+      if (marker)
+        marker.style.height = `${Math.min(el.getBoundingClientRect().height, available) * config.entryVisibleRatio}px`;
+    }
+  };
   let stopped = false;
   let viewportWidth = win.innerWidth;
   const report = () => {
@@ -47,6 +62,8 @@ export function setupBuildEngine(win, root, onStatus) {
     const overlay = el.querySelector("[data-build-overlay]");
     if (overlay) overlay.dataset.active = "false";
     observer?.unobserve(el);
+    const marker = markers.get(el);
+    if (marker) observer?.unobserve(marker);
     report();
   };
   const runTimer = (el, run) => {
@@ -81,7 +98,7 @@ export function setupBuildEngine(win, root, onStatus) {
       return;
     }
     el.dataset.buildState = "assembling";
-    const duration = startComponentBuild(win, el) ?? config.totalMs;
+    const duration = startComponentBuild(win, el) ?? config.mobileTotalMs;
     const run = { remaining: duration, paused: false };
     timers.set(el, run);
     runTimer(el, run);
@@ -90,10 +107,12 @@ export function setupBuildEngine(win, root, onStatus) {
   const onVisibility = () => {
     for (const el of sections) {
       if (root.hidden) pause(el);
-      else if (visible.get(el)) start(el);
+      else if (visible.get(el) && (timers.has(el) || eligible.has(el)))
+        start(el);
     }
   };
   const onResize = () => {
+    sizeMarkers();
     if (win.innerWidth === viewportWidth) return;
     viewportWidth = win.innerWidth;
     sections.forEach(stopComponentBuild);
@@ -126,18 +145,54 @@ export function setupBuildEngine(win, root, onStatus) {
       (entries) => {
         win.clearTimeout(observerHealthTimer);
         entries.forEach((entry) => {
-          const inView =
-            entry.isIntersecting &&
-            entry.intersectionRatio >= config.entryVisibleRatio;
-          visible.set(entry.target, inView);
-          if (inView && !root.hidden) start(entry.target);
-          else if (!entry.isIntersecting || entry.intersectionRatio === 0)
-            pause(entry.target);
+          const isMarker = "buildEntry" in entry.target.dataset;
+          const el = isMarker ? entry.target.parentElement : entry.target;
+          if (isMarker) {
+            const fullyEntered =
+              entry.isIntersecting && entry.intersectionRatio >= 1;
+            // A fast fling can move a partly visible marker above the root
+            // without ever reporting ratio 1. Start if its section still fills
+            // enough of the viewport; do not finish or skip the construction.
+            let passedEntry = false;
+            if (
+              visible.get(el) &&
+              entry.boundingClientRect?.bottom <= entry.rootBounds?.top
+            ) {
+              const box = el.getBoundingClientRect();
+              const visibleHeight = Math.max(
+                0,
+                Math.min(box.bottom, entry.rootBounds.bottom) -
+                  Math.max(box.top, entry.rootBounds.top),
+              );
+              passedEntry =
+                visibleHeight >= parseFloat(entry.target.style.height);
+            }
+            if (fullyEntered || passedEntry) {
+              visible.set(el, true);
+              eligible.add(el);
+              if (!root.hidden) start(el);
+            }
+            return;
+          }
+          visible.set(el, entry.isIntersecting);
+          if (!entry.isIntersecting) pause(el);
+          else {
+            // Resume existing work at any visible position. A direct jump into
+            // the middle of a tall section can skip its entry marker entirely.
+            const markerHeight = parseFloat(
+              markers.get(el)?.style.height || "0",
+            );
+            const jumpedInside =
+              entry.boundingClientRect.top <= entry.rootBounds.top &&
+              entry.intersectionRect.height >= markerHeight;
+            if (jumpedInside) eligible.add(el);
+            if (!root.hidden && (timers.has(el) || jumpedInside)) start(el);
+          }
         });
       },
       {
         rootMargin: config.rootMargin,
-        threshold: [0, config.entryVisibleRatio],
+        threshold: [0, 1],
       },
     );
     // An observer that never delivers even its initial entries must fail open.
@@ -145,8 +200,10 @@ export function setupBuildEngine(win, root, onStatus) {
       sections.forEach(hydrate);
       observer.disconnect();
     }, config.failOpenMs);
+    sizeMarkers();
     sections.forEach((el) => {
       observer.observe(el);
+      if (markers.get(el)) observer.observe(markers.get(el));
       if ("buildImmediate" in el.dataset) start(el);
     });
   } else {

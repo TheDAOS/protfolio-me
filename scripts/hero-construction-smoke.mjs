@@ -39,16 +39,13 @@ try {
   }));
   const tasks = sectionBuildTasks("top", counts);
   const edits = [];
-  for (const [part, worker] of [
-    ["name", "name.02"],
-    ["primary", "primary.05"],
-  ]) {
+  for (const part of ["name", "primary"]) {
     const task = tasks.find((t) => t.id === part);
     const travel = Math.min(config.componentTravelMs, task.duration * 0.3);
     for (const fraction of [0.3, 0.6, 0.78, 0.95]) {
       const time = task.start + travel + (task.duration - travel) * fraction;
       const measure = await page.evaluate(
-        ({ time, part, worker }) => {
+        ({ time, part }) => {
           const root = document.querySelector("#top");
           const animations = document
             .getAnimations()
@@ -62,7 +59,7 @@ try {
           });
           const el = root.querySelector(`[data-component-part="${part}"]`),
             r = el.getBoundingClientRect();
-          const cursor = root.querySelector(`[data-worker="${worker}"]`),
+          const cursor = root.querySelector(`[data-tasks~="${part}"]`),
             m = new DOMMatrix(getComputedStyle(cursor).transform),
             origin = root.getBoundingClientRect();
           return {
@@ -74,7 +71,7 @@ try {
             owners: animations.filter((a) => a.effect.target === el).length,
           };
         },
-        { time, part, worker },
+        { time, part },
       );
       assert.ok(
         measure.error < 0.1,

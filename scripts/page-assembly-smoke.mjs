@@ -28,9 +28,9 @@ try {
       (id) => document.getElementById(id).dataset.buildRecipe === "components",
       id,
     );
-    assert.equal(
-      await page.locator(`#${id} .build-cursor`).count(),
-      id === "top" ? 10 : 6,
+    assert.ok(
+      (await page.locator(`#${id} .build-cursor`).count()) >=
+        (id === "top" ? 10 : 6),
     );
     const counts = await page.locator(`#${id}`).evaluate((el) => ({
       copy: el.querySelectorAll('[data-component-part="copy"]').length,
@@ -68,7 +68,7 @@ try {
           if (target) {
             const r = target.getBoundingClientRect(),
               origin = root.getBoundingClientRect();
-            const cursor = root.querySelector('[data-worker="media.03"]');
+            const cursor = root.querySelector('[data-tasks~="companion"]');
             const m = new DOMMatrix(getComputedStyle(cursor).transform);
             gripError = Math.hypot(
               m.m41 + origin.x - r.x - r.width * 0.82,

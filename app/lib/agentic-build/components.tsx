@@ -25,6 +25,7 @@ export function BuildSection({
       data-build-state={immediate ? "assembling" : "blueprint"}
       {...(immediate ? { "data-build-immediate": "", "data-enter": "" } : {})}
     >
+      <span data-build-entry aria-hidden="true" className="build-entry" />
       <div className="wrap">{children}</div>
       <div
         className="build-overlay"
@@ -63,22 +64,61 @@ export function BuildSection({
 }
 
 export function BuildWorkspace({ children }: { children: ReactNode }) {
-  useEffect(
-    () =>
-      setupBuildEngine(window, document, (status) => {
-        const output = document.querySelector<HTMLOutputElement>(
-          "[data-build-status]",
-        );
-        if (output) {
-          output.dataset.ready = String(status.ready);
-          output.textContent = status.ready
-            ? "workspace ready"
-            : status.active
-              ? `assembling ${status.active.split(" // ")[0]}/${String(status.total).padStart(2, "0")}`
-              : `${String(status.complete).padStart(2, "0")}/${String(status.total).padStart(2, "0")} assembled`;
-        }
-      }),
-    [],
-  );
+  useEffect(() => {
+    const sections = [
+      ...document.querySelectorAll<HTMLElement>("[data-build-section]"),
+    ];
+    const links = [
+      ...document.querySelectorAll<HTMLAnchorElement>(
+        ".site-header a[href^='#']",
+      ),
+    ];
+    let frame = 0;
+    const syncChapter = () => {
+      frame = 0;
+      const anchor = Math.min(160, innerHeight * 0.25);
+      const current = sections.reduce(
+        (found, section) =>
+          section.getBoundingClientRect().top <= anchor ? section : found,
+        sections[0],
+      );
+      for (const link of links) {
+        if (link.hash === `#${current.id}`)
+          link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+      const output = document.querySelector<HTMLOutputElement>(
+        "[data-build-status]",
+      );
+      if (output && current.dataset.buildState === "hydrated")
+        output.textContent =
+          current.dataset.buildSection?.replace(" // ", " / ") ||
+          "workspace ready";
+    };
+    const queueChapter = () => {
+      if (!frame) frame = requestAnimationFrame(syncChapter);
+    };
+    const stop = setupBuildEngine(window, document, (status) => {
+      const output = document.querySelector<HTMLOutputElement>(
+        "[data-build-status]",
+      );
+      if (output) {
+        output.dataset.ready = String(status.ready);
+        output.textContent = status.active
+          ? `assembling ${status.active.split(" // ")[0]}/${String(status.total).padStart(2, "0")}`
+          : `${String(status.complete).padStart(2, "0")}/${String(status.total).padStart(2, "0")} assembled`;
+      }
+      queueChapter();
+    });
+    addEventListener("scroll", queueChapter, { passive: true });
+    addEventListener("resize", queueChapter);
+    queueChapter();
+    return () => {
+      stop();
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", queueChapter);
+      removeEventListener("resize", queueChapter);
+    };
+  }, []);
   return <>{children}</>;
 }

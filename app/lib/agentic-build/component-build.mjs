@@ -1,5 +1,6 @@
 import { buildAnimationConfig as config } from "./config.mjs";
 import { collectSectionScene } from "./section-scenes.mjs";
+import { localizeWorkers } from "./worker-locality.mjs";
 const scenes = new WeakMap();
 const ease = "cubic-bezier(.22,.75,.2,1)";
 const translate = (p) => `translate3d(${p.x}px,${p.y}px,0)`;
@@ -32,7 +33,7 @@ export function startComponentBuild(win, section, interaction = false) {
     elements,
     tasks: plannedTasks,
     mirrors = new Map(),
-    workerNames,
+    workerNames: plannedNames,
   } = scene;
   // Freeze only the assembling toolkit, then measure all of its final boxes together.
   section.dataset.buildDriven = "true";
@@ -60,10 +61,51 @@ export function startComponentBuild(win, section, interaction = false) {
     }),
   );
   // Responsive-only hidden details have no physical work location. Keep schedule dependencies, skip their rendering.
-  const tasks = plannedTasks.filter(
+  const visibleTasks = plannedTasks.filter(
     (t) => boxes[t.target].width > 0 && boxes[t.target].height > 0,
   );
-  if (!tasks.length) return;
+  if (!visibleTasks.length) return;
+  const cursorPoint = (task) => {
+    const b = boxes[task.target];
+    return task.kind === "surface"
+      ? { x: b.x + b.width, y: b.y + b.height }
+      : task.kind === "media"
+        ? { x: b.x + b.width * 0.82, y: b.y + b.height * 0.16 }
+        : task.kind === "rails"
+          ? { x: b.x + b.width, y: b.y }
+          : b.baseline;
+  };
+  const geometry = (task) => {
+    const b = boxes[task.target],
+      end = cursorPoint(task);
+    if (task.kind === "lineX" || task.kind === "lineY")
+      return {
+        entry: { x: b.x, y: b.y },
+        exit: {
+          x: b.x + (task.kind === "lineX" ? b.width : 0),
+          y: b.y + (task.kind === "lineY" ? b.height : 0),
+        },
+      };
+    if (task.kind === "resize" || task.kind === "expand")
+      return {
+        entry: {
+          x: b.x + b.width * config.adjustmentScale,
+          y:
+            b.y +
+            b.height * (task.kind === "resize" ? config.adjustmentScale : 1),
+        },
+        exit: { x: b.x + b.width, y: b.y + b.height },
+      };
+    if (task.kind === "surface")
+      return { entry: { x: end.x, y: b.y + b.height * 0.025 }, exit: end };
+    return { entry: end, exit: end };
+  };
+  const { tasks, workerNames } = localizeWorkers(
+    visibleTasks,
+    geometry,
+    plannedNames,
+    config.workerLocalRadiusPx,
+  );
   const total = Math.max(...tasks.map((t) => t.end)) + config.cursorExitMs;
   const doc = section.ownerDocument,
     fragment = doc.createDocumentFragment(),
@@ -148,16 +190,6 @@ export function startComponentBuild(win, section, interaction = false) {
   const cursorFrames = workerNames.map(() => []);
   const workerEnds = workerNames.map(() => 0);
   let previousPoints = workerNames.map(() => null);
-  const cursorPoint = (task) => {
-    const b = boxes[task.target];
-    return task.kind === "surface"
-      ? { x: b.x + b.width, y: b.y + b.height }
-      : task.kind === "media"
-        ? { x: b.x + b.width * 0.82, y: b.y + b.height * 0.16 }
-        : task.kind === "rails"
-          ? { x: b.x + b.width, y: b.y }
-          : b.baseline;
-  };
   for (const task of tasks) {
     const el = elements[task.target],
       b = boxes[task.target];
@@ -167,8 +199,8 @@ export function startComponentBuild(win, section, interaction = false) {
     const destination = cursorPoint(task);
     const points = cursorFrames[task.worker];
     const from = previousPoints[task.worker] || {
-      x: destination.x - 18,
-      y: destination.y - 18,
+      x: geometry(task).entry.x - 18,
+      y: geometry(task).entry.y - 18,
     };
     const idle = task.start - workerEnds[task.worker] > config.workerIdleMs;
     if (points.length && idle)
@@ -444,6 +476,10 @@ export function startComponentBuild(win, section, interaction = false) {
     if (!frames.length) continue;
     const cursor = add("div", `build-cursor component-cursor agent-${worker}`);
     cursor.dataset.worker = workerNames[worker];
+    cursor.dataset.tasks = tasks
+      .filter((task) => task.worker === worker)
+      .map((task) => task.id)
+      .join(" ");
     cursor.innerHTML =
       '<svg viewBox="0 0 24 28" width="24" height="28"><path d="M0 0L18 15L10 16L6 24Z" fill="currentColor" stroke="var(--bg)" stroke-width="1.5" stroke-linejoin="round"/></svg>';
     const label = doc.createElement("span");

@@ -30,7 +30,7 @@ try {
   const task = (id) => tasks.find((t) => t.id === id);
   const samples = {
     surface: task("surface").start + task("surface").duration * 0.6,
-    copy: task("copy-2").start,
+    copy: task("copy-1").start,
     media: task("image").start + task("image").duration * 0.5,
   };
   const construction = await page.evaluate((samples) => {
@@ -45,7 +45,7 @@ try {
       });
     const tip = (worker) => {
       const m = new DOMMatrix(
-          getComputedStyle(root.querySelector(`[data-worker="${worker}"]`))
+          getComputedStyle(root.querySelector(`[data-tasks~="${worker}"]`))
             .transform,
         ),
         r = root.getBoundingClientRect();
@@ -59,7 +59,7 @@ try {
     const surface = root
         .querySelector(".is-active .project-image")
         .getBoundingClientRect(),
-      layout = tip("frame.01");
+      layout = tip("surface");
     const surfaceError = Math.hypot(
       layout.x - surface.right,
       layout.y - surface.bottom,
@@ -72,7 +72,7 @@ try {
     at(samples.media);
     const img = root.querySelector(".is-active img"),
       r = img.getBoundingClientRect(),
-      media = tip("media.03");
+      media = tip("image");
     const mediaError = Math.hypot(
       media.x - (r.left + r.width * 0.82),
       media.y - (r.top + r.height * 0.16),
@@ -116,12 +116,12 @@ try {
   await page.waitForTimeout(2100);
   assert.equal(await page.locator("#projects .build-cursor").count(), 0);
   assert.equal(
-    await page.locator(".work-panel.is-active h3").textContent(),
+    await page.locator(".work-panel.is-active .project-copy h3").textContent(),
     "UP77",
   );
   await page.reload();
   await page.waitForFunction(
-    () => document.querySelectorAll("#projects .build-cursor").length === 6,
+    () => document.querySelectorAll("#projects .build-cursor").length >= 6,
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.waitForFunction(

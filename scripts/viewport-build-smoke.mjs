@@ -41,7 +41,8 @@ try {
     () =>
       document.querySelector("#projects").dataset.buildRecipe === "components",
   );
-  assert.equal(await page.locator("#projects .build-cursor").count(), 6);
+  const workers = await page.locator("#projects .build-cursor").count();
+  assert.ok(workers >= 6);
   await page.evaluate(
     () =>
       (window.__projectAnimations = document
@@ -110,7 +111,7 @@ try {
   assert.equal(await page.locator(".build-cursor").count(), 0);
   assert.deepEqual(errors, []);
   const result = {
-    workers: 6,
+    workers,
     runningMs: running,
     pausedMs: pausedClock,
     resumedMs: resumed.time,

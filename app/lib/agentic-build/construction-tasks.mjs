@@ -59,5 +59,20 @@ export function finishTasks(tasks) {
  * @returns {string[]}
  */
 export function splitBuildCopy(text) {
-  return text.match(/\s*(?:\S+\s*){1,2}/g) || [text];
+  const clauses = text.split(/(?<=[,;.!?])(?=\s)|(?=\s+and\s+)/);
+  const groups = [];
+  let pending = "";
+  for (const clause of clauses) {
+    pending += clause;
+    if (pending.trim().split(/\s+/).length >= 5) {
+      groups.push(pending);
+      pending = "";
+    }
+  }
+  if (pending) {
+    if (groups.length && pending.trim().split(/\s+/).length < 4)
+      groups[groups.length - 1] += pending;
+    else groups.push(pending);
+  }
+  return groups.length ? groups : [text];
 }

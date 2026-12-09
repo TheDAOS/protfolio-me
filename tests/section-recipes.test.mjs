@@ -79,11 +79,6 @@ test("short copy parts preserve every original character", async () => {
     "  leading  spaces\nand a newline",
   ]) {
     assert.equal(splitBuildCopy(text).join(""), text);
-    assert.ok(
-      splitBuildCopy(text).every(
-        (part) => part.trim().split(/\s+/).length <= 2,
-      ),
-    );
   }
 });
 
@@ -106,4 +101,18 @@ test("project selection does not run pretend inspection jobs", async () => {
   const { projectBuildTasks } =
     await import("../app/lib/agentic-build/project-tasks.mjs");
   assert.deepEqual(projectBuildTasks(10, 3, true), []);
+});
+
+test("copy resolves as coherent phrases instead of two-word typing", async () => {
+  const { splitBuildCopy } =
+    await import("../app/lib/agentic-build/construction-tasks.mjs");
+  assert.deepEqual(
+    splitBuildCopy(
+      "Building fast, responsive web applications and high-performance mobile experiences for iOS and Android.",
+    ),
+    [
+      "Building fast, responsive web applications",
+      " and high-performance mobile experiences for iOS and Android.",
+    ],
+  );
 });

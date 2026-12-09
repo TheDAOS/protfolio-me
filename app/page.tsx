@@ -13,6 +13,8 @@ import { useLottie } from "lottie-react";
 import cat from "@/lottie/cat.json";
 import { portfolio as data } from "./portfolio-data.mjs";
 import { BuildSection, BuildWorkspace } from "./lib/agentic-build/components";
+import { ProjectPreview } from "./project-preview";
+import { CopyEmail } from "./copy-email";
 import { Icon } from "./ui-icon";
 import { splitBuildCopy } from "./lib/agentic-build/construction-tasks.mjs";
 import { buildAnimationConfig as config } from "./lib/agentic-build/config.mjs";
@@ -103,44 +105,6 @@ function Technologies() {
           ))}
         </div>
       </div>
-    </div>
-  );
-}
-
-function ProjectPreview({
-  project,
-}: {
-  project: (typeof data.projects)[number];
-}) {
-  const className = `project-image project-image-${project.title.toLowerCase()} build-media`;
-  const preview = (
-    <Image
-      data-component-part="image"
-      src={project.preview}
-      alt={project.previewAlt}
-      width={project.title === "UP77" ? 1280 : 1440}
-      height={project.title === "UP77" ? 720 : 900}
-      sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1023px) calc(100vw - 96px), 820px"
-    />
-  );
-  return project.href ? (
-    <a
-      className={`${className} m-zoom`}
-      data-build-role="media"
-      data-build-label="preview"
-      href={project.href}
-      {...external}
-      aria-label={`View ${project.title} repository (opens in a new tab)`}
-    >
-      {preview}
-    </a>
-  ) : (
-    <div
-      className={className}
-      data-build-role="media"
-      data-build-label="preview"
-    >
-      {preview}
     </div>
   );
 }
@@ -283,7 +247,7 @@ function ProjectStage() {
             aria-labelledby={`tab-${slugs[index]}`}
             className={`work-panel ${active === index ? "is-active" : ""}`}
           >
-            <ProjectPreview project={project} />
+            <ProjectPreview project={project} active={active === index} />
             <div
               className="project-copy"
               data-build-role="type"
@@ -559,7 +523,7 @@ export default function Home() {
         <BuildSection
           id="projects"
           label="02 // projects"
-          className="projects-section ground-inverse"
+          className="projects-section"
         >
           <SectionIndex number="02" label="Projects / index" />
           <ProjectStage />
@@ -629,16 +593,15 @@ export default function Home() {
             data-build-label="heading"
           >
             <h2 data-component-part="heading">{data.contactTitle}</h2>
-            <a
+            <span
               className="contact-plus"
               data-component-part="plus"
-              href={data.email}
-              aria-label="Send an email to Sanju"
+              aria-hidden="true"
             >
               <span aria-hidden="true" data-component-part="plus-icon">
                 <Icon name="arrow-up-right" />
               </span>
-            </a>
+            </span>
           </div>
           <div className="contact-body">
             <div
@@ -658,6 +621,7 @@ export default function Home() {
                   <Icon name="arrow-up-right" />
                 </span>
               </a>
+              <CopyEmail address={data.email.replace("mailto:", "")} />
             </div>
             <div
               className="contact-socials build-content"

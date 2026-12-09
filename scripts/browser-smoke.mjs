@@ -216,9 +216,14 @@ try {
       await page.getByRole("tab", { name: new RegExp(project.title) }).click();
       await page.waitForTimeout(320);
       assert.ok(
-        await page.getByText(project.desc, { exact: true }).isVisible(),
+        await page
+          .locator(".project-copy")
+          .getByText(project.desc, { exact: true })
+          .isVisible(),
       );
-      const img = page.getByAltText(project.previewAlt);
+      const img = page
+        .locator(".project-image")
+        .getByAltText(project.previewAlt);
       await img.evaluate((el) => el.decode());
       assert.equal(
         await img.evaluate((el) => el.complete && el.naturalWidth > 0),
@@ -324,7 +329,10 @@ try {
     if (["no-js", "failed-client"].includes(mode))
       for (const project of portfolio.projects)
         assert.ok(
-          await page.getByText(project.desc, { exact: true }).isVisible(),
+          await page
+            .locator(".project-copy")
+            .getByText(project.desc, { exact: true })
+            .isVisible(),
         );
     else assert.ok((await states(page)).every((state) => state === "hydrated"));
     if (mode === "reduced-motion") {
@@ -341,7 +349,10 @@ try {
           .getByRole("tab", { name: new RegExp(project.title) })
           .click();
         assert.ok(
-          await page.getByText(project.desc, { exact: true }).isVisible(),
+          await page
+            .locator(".project-copy")
+            .getByText(project.desc, { exact: true })
+            .isVisible(),
         );
         assert.equal(
           await page.evaluate(() => document.getAnimations().length),

@@ -1,6 +1,12 @@
-/** All assembly pacing in milliseconds; visibility as a fraction of section area. */
+/** All assembly pacing in milliseconds; entry as a fraction of the available viewport. */
 export const buildAnimationConfig = Object.freeze({
   totalMs: 8000,
+  mobileTotalMs: 2400,
+  mobileResolveAtMs: 1700,
+  mobileContentMs: 500,
+  mobileStaggerMs: 100,
+  entryBottomMarginRatio: 0.12,
+  workerLocalRadiusPx: 240,
   frameMs: 460,
   scanMs: 1500,
   contentDelayMs: 520,

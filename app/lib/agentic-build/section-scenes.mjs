@@ -7,9 +7,9 @@ import { projectBuildTasks } from "./project-tasks.mjs";
 
 export const heroStructure = [
   ["structure-top", 0, "lineX"],
-  ["structure-left", 0, "lineY"],
+  ["structure-right", 0, "lineY"],
+  ["structure-left", 7, "lineY"],
   ["structure-bottom", 7, "lineX"],
-  ["structure-right", 7, "lineY"],
   ["structure-axis", 7, "lineY"],
   ["structure-web", 8, "surface"],
   ["structure-web-bar", 8, "lineX"],
@@ -68,6 +68,7 @@ export function sectionBuildTasks(id, counts = {}) {
     add("email", 4, "control", "email", ["rails"]);
     add("email-label", 1, "copy", "email-label", ["email"]);
     add("email-icon", 5, "chip", "email-icon", ["email"]);
+    add("copy-email", 4, "control", "copy-email", ["email-label"]);
     let last = "rails";
     for (let i = 0; i < (counts.socials || 0); i++) {
       last = add(`social-${i}`, 0, "row", `social-${i}`, ["rails"]);
@@ -195,6 +196,14 @@ export function collectSectionScene(section, interaction = false) {
         headingWords: words.length,
       });
     } else if (section.id === "contact") {
+      names = [
+        "rows.01",
+        "type.02",
+        "social.03",
+        "copy.04",
+        "actions.05",
+        "details.06",
+      ];
       elements.stage = query(".contact-body");
       for (const key of [
         "heading",
@@ -203,6 +212,7 @@ export function collectSectionScene(section, interaction = false) {
         "email",
         "email-label",
         "email-icon",
+        "copy-email",
         "footer-mark",
         "footer-copy",
         "footer-back",

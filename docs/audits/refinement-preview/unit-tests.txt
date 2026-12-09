@@ -1,0 +1,212 @@
+
+> protfolio@0.1.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: one observer, immediate hero, extended settle, no replay and complete cleanup
+ok 1 - one observer, immediate hero, extended settle, no replay and complete cleanup
+  ---
+  duration_ms: 3.611671
+  type: 'test'
+  ...
+# Subtest: a section waits for meaningful visibility and scrolling never cancels work
+ok 2 - a section waits for meaningful visibility and scrolling never cancels work
+  ---
+  duration_ms: 0.408437
+  type: 'test'
+  ...
+# Subtest: offscreen work retains its remaining time and resumes without replay
+ok 3 - offscreen work retains its remaining time and resumes without replay
+  ---
+  duration_ms: 0.46736
+  type: 'test'
+  ...
+# Subtest: reduced motion, missing observer and failed bootstrap are readable
+ok 4 - reduced motion, missing observer and failed bootstrap are readable
+  ---
+  duration_ms: 0.434252
+  type: 'test'
+  ...
+# Subtest: live reduced-motion change cancels all choreography permanently
+ok 5 - live reduced-motion change cancels all choreography permanently
+  ---
+  duration_ms: 0.373053
+  type: 'test'
+  ...
+# Subtest: keyboard focus reveals a blueprint before interacting
+ok 6 - keyboard focus reveals a blueprint before interacting
+  ---
+  duration_ms: 0.253908
+  type: 'test'
+  ...
+# Subtest: a stalled observer fails open without polling or a second observer
+ok 7 - a stalled observer fails open without polling or a second observer
+  ---
+  duration_ms: 0.500762
+  type: 'test'
+  ...
+# Subtest: extended assembly remains active through content and resolve stages
+ok 8 - extended assembly remains active through content and resolve stages
+  ---
+  duration_ms: 0.327866
+  type: 'test'
+  ...
+# Subtest: Finish animation cancels active work and reveals all remaining sections
+ok 9 - Finish animation cancels active work and reveals all remaining sections
+  ---
+  duration_ms: 0.697274
+  type: 'test'
+  ...
+# Subtest: height-only browser chrome resizing does not stop a scroll build
+ok 10 - height-only browser chrome resizing does not stop a scroll build
+  ---
+  duration_ms: 0.575434
+  type: 'test'
+  ...
+# Subtest: a hidden document suspends work and returns to the same remaining duration
+ok 11 - a hidden document suspends work and returns to the same remaining duration
+  ---
+  duration_ms: 0.391215
+  type: 'test'
+  ...
+# Subtest: short landscape uses a bounded entry marker and direct mid-section jumps start
+ok 12 - short landscape uses a bounded entry marker and direct mid-section jumps start
+  ---
+  duration_ms: 1.583648
+  type: 'test'
+  ...
+# Subtest: returning to a visible tab does not start a section seen only as a sliver
+ok 13 - returning to a visible tab does not start a section seen only as a sliver
+  ---
+  duration_ms: 0.182728
+  type: 'test'
+  ...
+# Subtest: a fast fling past a partly visible marker still starts the visible section
+ok 14 - a fast fling past a partly visible marker still starts the visible section
+  ---
+  duration_ms: 0.197143
+  type: 'test'
+  ...
+# Subtest: dependencies hand off work while independent workers overlap
+ok 15 - dependencies hand off work while independent workers overlap
+  ---
+  duration_ms: 2.062384
+  type: 'test'
+  ...
+# Subtest: a worker cannot manipulate two components at once
+ok 16 - a worker cannot manipulate two components at once
+  ---
+  duration_ms: 0.40475
+  type: 'test'
+  ...
+# Subtest: invalid graphs fail explicitly rather than leaving invisible content
+ok 17 - invalid graphs fail explicitly rather than leaving invisible content
+  ---
+  duration_ms: 0.880777
+  type: 'test'
+  ...
+# Subtest: real project recipes cover all parts and fit the section lifecycle
+ok 18 - real project recipes cover all parts and fit the section lifecycle
+  ---
+  duration_ms: 3.732061
+  type: 'test'
+  ...
+# Subtest: all original portfolio data remains exact
+ok 19 - all original portfolio data remains exact
+  ---
+  duration_ms: 2.643137
+  type: 'test'
+  ...
+# Subtest: every original public asset and crawler route remains unchanged
+ok 20 - every original public asset and crawler route remains unchanged
+  ---
+  duration_ms: 2.407925
+  type: 'test'
+  ...
+# Subtest: all original metadata and structured data remain unchanged
+ok 21 - all original metadata and structured data remain unchanged
+  ---
+  duration_ms: 0.494627
+  type: 'test'
+  ...
+# Subtest: top has coordinated construction with a bounded, collision-free task graph
+ok 22 - top has coordinated construction with a bounded, collision-free task graph
+  ---
+  duration_ms: 3.297279
+  type: 'test'
+  ...
+# Subtest: about has coordinated construction with a bounded, collision-free task graph
+ok 23 - about has coordinated construction with a bounded, collision-free task graph
+  ---
+  duration_ms: 0.316993
+  type: 'test'
+  ...
+# Subtest: contact has coordinated construction with a bounded, collision-free task graph
+ok 24 - contact has coordinated construction with a bounded, collision-free task graph
+  ---
+  duration_ms: 0.47801
+  type: 'test'
+  ...
+# Subtest: actions and media wait for their actual prerequisites
+ok 25 - actions and media wait for their actual prerequisites
+  ---
+  duration_ms: 0.74168
+  type: 'test'
+  ...
+# Subtest: short copy parts preserve every original character
+ok 26 - short copy parts preserve every original character
+  ---
+  duration_ms: 1.01367
+  type: 'test'
+  ...
+# Subtest: hero workers own local regions and background starts after content
+ok 27 - hero workers own local regions and background starts after content
+  ---
+  duration_ms: 0.546801
+  type: 'test'
+  ...
+# Subtest: project selection does not run pretend inspection jobs
+ok 28 - project selection does not run pretend inspection jobs
+  ---
+  duration_ms: 2.105279
+  type: 'test'
+  ...
+# Subtest: copy resolves as coherent phrases instead of two-word typing
+ok 29 - copy resolves as coherent phrases instead of two-word typing
+  ---
+  duration_ms: 0.408141
+  type: 'test'
+  ...
+# Subtest: desktop fallback follows page scroll and cleans up
+ok 30 - desktop fallback follows page scroll and cleans up
+  ---
+  duration_ms: 2.055739
+  type: 'test'
+  ...
+# Subtest: native support, mobile, and reduced motion do not run fallback
+ok 31 - native support, mobile, and reduced motion do not run fallback
+  ---
+  duration_ms: 0.244896
+  type: 'test'
+  ...
+# Subtest: switching to mobile or reduced motion removes the fallback
+ok 32 - switching to mobile or reduced motion removes the fallback
+  ---
+  duration_ms: 0.231572
+  type: 'test'
+  ...
+# Subtest: connected frame jobs retain ownership, distant jobs hand off without changing dependencies
+ok 33 - connected frame jobs retain ownership, distant jobs hand off without changing dependencies
+  ---
+  duration_ms: 3.440557
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 249.949449

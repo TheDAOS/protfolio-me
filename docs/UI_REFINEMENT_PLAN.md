@@ -35,4 +35,4 @@ The review is the implementation specification. Existing TasteSkill styling and 
 - [x] Purposeful construction.
 - [x] Project evidence.
 - [x] Editorial polish.
-- [ ] Verification, context and local commits.
+- [x] Verification, context and local commits.

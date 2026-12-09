@@ -1,0 +1,382 @@
+{
+  "summary": [
+    {
+      "id": "top",
+      "height": 900,
+      "heading": [
+        {
+          "text": "Sanju. \u2014 Frontend developer",
+          "font": "330px",
+          "rect": {
+            "x": 80,
+            "y": 182.8125,
+            "width": 814.125,
+            "height": 283.796875,
+            "top": 182.8125,
+            "right": 894.125,
+            "bottom": 466.609375,
+            "left": 80
+          }
+        }
+      ],
+      "text": [
+        {
+          "text": "01Personal portfolio",
+          "font": "13px",
+          "color": "rgb(179, 179, 179)"
+        },
+        {
+          "text": "Frontenddeveloper.",
+          "font": "43px",
+          "color": "rgb(245, 245, 245)"
+        },
+        {
+          "text": "Building fast, responsive web applications and high-performance mobile experiences for iOS and Android.",
+          "font": "20px",
+          "color": "rgb(226, 226, 226)"
+        }
+      ],
+      "navigation": [
+        {
+          "text": "Projects",
+          "current": null,
+          "height": 44
+        },
+        {
+          "text": "About",
+          "current": null,
+          "height": 44
+        },
+        {
+          "text": "Contact",
+          "current": null,
+          "height": 44
+        }
+      ],
+      "buttons": [
+        {
+          "text": "CoinSwitch",
+          "width": 98.015625,
+          "height": 22.796875
+        },
+        {
+          "text": "View projects",
+          "width": 177.6875,
+          "height": 48.375
+        },
+        {
+          "text": "Request r\u00e9sum\u00e9",
+          "width": 152.140625,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "projects",
+      "height": 900,
+      "heading": [
+        {
+          "text": "Selected work.",
+          "font": "76px",
+          "rect": {
+            "x": 80,
+            "y": 163.5,
+            "width": 468.140625,
+            "height": 79.796875,
+            "top": 163.5,
+            "right": 548.140625,
+            "bottom": 243.296875,
+            "left": 80
+          }
+        },
+        {
+          "text": "Aetherius",
+          "font": "44px",
+          "rect": {
+            "x": 959.984375,
+            "y": 435.296875,
+            "width": 400,
+            "height": 44,
+            "top": 435.296875,
+            "right": 1359.984375,
+            "bottom": 479.296875,
+            "left": 959.984375
+          }
+        },
+        {
+          "text": "Mara",
+          "font": "44px",
+          "rect": {
+            "x": 959.984375,
+            "y": 435.296875,
+            "width": 400,
+            "height": 44,
+            "top": 435.296875,
+            "right": 1359.984375,
+            "bottom": 479.296875,
+            "left": 959.984375
+          }
+        },
+        {
+          "text": "UP77",
+          "font": "44px",
+          "rect": {
+            "x": 959.984375,
+            "y": 435.296875,
+            "width": 400,
+            "height": 44,
+            "top": 435.296875,
+            "right": 1359.984375,
+            "bottom": 479.296875,
+            "left": 959.984375
+          }
+        }
+      ],
+      "text": [
+        {
+          "text": "02Projects / index",
+          "font": "13px",
+          "color": "rgb(87, 87, 87)"
+        },
+        {
+          "text": "A Git-backed Markdown workspace with live preview, backlinks, graph navigation, and offline edits with conflict resolution.",
+          "font": "17px",
+          "color": "rgb(59, 59, 59)"
+        },
+        {
+          "text": "A German-to-English document translation pipeline combining PDF extraction, terminology handling, local translation models, and PDF generation.",
+          "font": "17px",
+          "color": "rgb(59, 59, 59)"
+        },
+        {
+          "text": "Private repository",
+          "font": "14px",
+          "color": "rgb(87, 87, 87)"
+        },
+        {
+          "text": "A pixel-art platformer prototype exploring player animation, collision physics, variable-height jumping, and scrolling environments.",
+          "font": "17px",
+          "color": "rgb(59, 59, 59)"
+        },
+        {
+          "text": "Private repository",
+          "font": "14px",
+          "color": "rgb(87, 87, 87)"
+        },
+        {
+          "text": "Showing Aetherius",
+          "font": "16px",
+          "color": "rgb(10, 10, 10)"
+        }
+      ],
+      "navigation": [
+        {
+          "text": "Projects",
+          "current": null,
+          "height": 44
+        },
+        {
+          "text": "About",
+          "current": null,
+          "height": 44
+        },
+        {
+          "text": "Contact",
+          "current": null,
+          "height": 44
+        }
+      ],
+      "buttons": [
+        {
+          "text": "01AetheriusIn progress",
+          "width": 426.65625,
+          "height": 64
+        },
+        {
+          "text": "02MaraPrototype",
+          "width": 426.671875,
+          "height": 64
+        },
+        {
+          "text": "03UP77In progress",
+          "width": 426.65625,
+          "height": 64
+        },
+        {
+          "text": "",
+          "width": 839.984375,
+          "height": 447.703125
+        },
+        {
+          "text": "View on GitHub",
+          "width": 400,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "height": 900,
+      "heading": [
+        {
+          "text": "Hey, I'm Sanju.",
+          "font": "76px",
+          "rect": {
+            "x": 80,
+            "y": 168.796875,
+            "width": 1280,
+            "height": 79.796875,
+            "top": 168.796875,
+            "right": 1360,
+            "bottom": 248.59375,
+            "left": 80
+          }
+        }
+      ],
+      "text": [
+        {
+          "text": "03About me",
+          "font": "13px",
+          "color": "rgb(179, 179, 179)"
+        },
+        {
+          "text": "I'm a frontend developer at CoinSwitch .",
+          "font": "18px",
+          "color": "rgb(214, 214, 214)"
+        },
+        {
+          "text": "I enjoy tinkering with computers, exploring new ideas, and building things along the way.",
+          "font": "43.2px",
+          "color": "rgb(245, 245, 245)"
+        }
+      ],
+      "navigation": [
+        {
+          "text": "Projects",
+          "current": null,
+          "height": 44
+        },
+        {
+          "text": "About",
+          "current": null,
+          "height": 44
+        },
+        {
+          "text": "Contact",
+          "current": null,
+          "height": 44
+        }
+      ],
+      "buttons": [
+        {
+          "text": "CoinSwitch",
+          "width": 117.515625,
+          "height": 30.796875
+        },
+        {
+          "text": "Pause animation",
+          "width": 153.015625,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "height": 900,
+      "heading": [
+        {
+          "text": "Wanna Chat?",
+          "font": "150px",
+          "rect": {
+            "x": 80,
+            "y": 187.5,
+            "width": 838.953125,
+            "height": 150,
+            "top": 187.5,
+            "right": 918.953125,
+            "bottom": 337.5,
+            "left": 80
+          }
+        }
+      ],
+      "text": [
+        {
+          "text": "04Contact",
+          "font": "13px",
+          "color": "rgb(179, 179, 179)"
+        },
+        {
+          "text": "I'm always open to talking about cool projects, weird tech, or the best place to find pizza.",
+          "font": "21px",
+          "color": "rgb(226, 226, 226)"
+        },
+        {
+          "text": "\u00a9 2026 \u2014 Built with chaos and coffee.Product names and logos are trademarks of their owners.",
+          "font": "13px",
+          "color": "rgb(179, 179, 179)"
+        }
+      ],
+      "navigation": [
+        {
+          "text": "Projects",
+          "current": null,
+          "height": 44
+        },
+        {
+          "text": "About",
+          "current": null,
+          "height": 44
+        },
+        {
+          "text": "Contact",
+          "current": null,
+          "height": 44
+        }
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "width": 100,
+          "height": 100
+        },
+        {
+          "text": "Send an Email",
+          "width": 179.3125,
+          "height": 48.375
+        },
+        {
+          "text": "GitHub@TheDAOS",
+          "width": 280,
+          "height": 95.1875
+        },
+        {
+          "text": "Mastodon@thedaos@mastodon.social",
+          "width": 280,
+          "height": 95.1875
+        },
+        {
+          "text": "LinkedInsanju-santhosh-38b9431b2",
+          "width": 280,
+          "height": 95.1875
+        },
+        {
+          "text": "Emailsanjusanthosh46@gmail.com",
+          "width": 280,
+          "height": 95.1875
+        },
+        {
+          "text": "Sanju",
+          "width": 85.671875,
+          "height": 44
+        },
+        {
+          "text": "Back to top",
+          "width": 121.8125,
+          "height": 44
+        }
+      ]
+    }
+  ],
+  "keyboard": "02\nMara\nPrototype",
+  "overflow": false
+}

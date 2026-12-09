@@ -1,0 +1,163 @@
+{
+  "initial": {
+    "finish": "none",
+    "desktopWorker": false
+  },
+  "late": {
+    "state": "assembling",
+    "finish": "none",
+    "overlay": "block",
+    "running": [
+      "tech-scroll",
+      "overlay-out",
+      "build-stage-visible",
+      "build-stage-visible",
+      "draw-x"
+    ]
+  },
+  "sections": [
+    {
+      "id": "top",
+      "height": 812,
+      "overflow": false,
+      "buttons": [
+        {
+          "text": "CoinSwitch",
+          "width": 92.015625,
+          "height": 44
+        },
+        {
+          "text": "View projects",
+          "width": 335,
+          "height": 48
+        },
+        {
+          "text": "Request r\u00e9sum\u00e9",
+          "width": 335,
+          "height": 48
+        }
+      ],
+      "smallText": []
+    },
+    {
+      "id": "projects",
+      "height": 893.9375,
+      "overflow": false,
+      "buttons": [
+        {
+          "text": "01AetheriusIn progress",
+          "width": 111.65625,
+          "height": 56
+        },
+        {
+          "text": "02MaraPrototype",
+          "width": 111.671875,
+          "height": 56
+        },
+        {
+          "text": "03UP77In progress",
+          "width": 111.65625,
+          "height": 56
+        },
+        {
+          "text": "",
+          "width": 335,
+          "height": 209.375
+        },
+        {
+          "text": "View on GitHub",
+          "width": 335,
+          "height": 44
+        }
+      ],
+      "smallText": []
+    },
+    {
+      "id": "about",
+      "height": 895.15625,
+      "overflow": false,
+      "buttons": [
+        {
+          "text": "CoinSwitch",
+          "width": 106.6875,
+          "height": 44
+        },
+        {
+          "text": "Pause animation",
+          "width": 144.015625,
+          "height": 44
+        }
+      ],
+      "smallText": []
+    },
+    {
+      "id": "contact",
+      "height": 878.734375,
+      "overflow": false,
+      "buttons": [
+        {
+          "text": "",
+          "width": 48,
+          "height": 48
+        },
+        {
+          "text": "Send an Email",
+          "width": 128.65625,
+          "height": 48
+        },
+        {
+          "text": "GitHub@TheDAOS",
+          "width": 157.5,
+          "height": 108.078125
+        },
+        {
+          "text": "Mastodon@thedaos@mastodon.social",
+          "width": 157.5,
+          "height": 108.078125
+        },
+        {
+          "text": "LinkedInsanju-santhosh-38b9431b2",
+          "width": 157.5,
+          "height": 108.078125
+        },
+        {
+          "text": "Emailsanjusanthosh46@gmail.com",
+          "width": 157.5,
+          "height": 108.078125
+        },
+        {
+          "text": "Sanju",
+          "width": 73.21875,
+          "height": 44
+        },
+        {
+          "text": "Back to top",
+          "width": 115.203125,
+          "height": 44
+        }
+      ],
+      "smallText": [
+        {
+          "text": "@TheDAOS",
+          "font": "11px"
+        },
+        {
+          "text": "@thedaos@mastodon.social",
+          "font": "11px"
+        },
+        {
+          "text": "sanju-santhosh-38b9431b2",
+          "font": "11px"
+        },
+        {
+          "text": "sanjusanthosh46@gmail.com",
+          "font": "11px"
+        },
+        {
+          "text": "Product names and logos are trademarks of their owners.",
+          "font": "10px"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+async page => {
+ const output='/tmp/portfolio-design-review-2026-12-03';
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('http://127.0.0.1:34174');
+ const summary=[];
+ for(const id of ['top','projects','about','contact']) {
+  await page.evaluate(id=>document.getElementById(id).scrollIntoView({behavior:'instant'}),id);
+  await page.waitForFunction(id=>document.getElementById(id).dataset.buildState==='hydrated',id);
+  await page.screenshot({path:`${output}/1440-${id}.png`});
+  summary.push(await page.locator(`#${id}`).evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return {id:el.id,height:r.height,heading:[...el.querySelectorAll('h1,h2,h3')].map(h=>({text:h.textContent.trim(),font:getComputedStyle(h).fontSize,rect:h.getBoundingClientRect().toJSON()})),text:[...el.querySelectorAll('p')].map(p=>({text:p.textContent.trim(),font:getComputedStyle(p).fontSize,color:getComputedStyle(p).color})),navigation:[...document.querySelectorAll('header nav a')].map(a=>({text:a.textContent,current:a.getAttribute('aria-current'),height:a.getBoundingClientRect().height})),buttons:[...el.querySelectorAll('a,button')].filter(a=>a.getBoundingClientRect().height>0).map(a=>({text:a.textContent.trim(),width:a.getBoundingClientRect().width,height:a.getBoundingClientRect().height}))};
+  }));
+ }
+ await page.screenshot({path:`${output}/1440-full.png`,fullPage:true});
+ await page.evaluate(()=>document.getElementById('projects').scrollIntoView({behavior:'instant'}));
+ for(const name of ['Mara','UP77']) {
+  await page.getByRole('tab',{name:new RegExp(name)}).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({path:`${output}/1440-${name.toLowerCase()}.png`});
+ }
+ await page.getByRole('tab',{name:/UP77/}).focus();
+ await page.keyboard.press('ArrowLeft');
+ const keyboard=await page.locator('[role=tab][aria-selected=true]').innerText();
+ return {summary,keyboard,overflow:await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)};
+}

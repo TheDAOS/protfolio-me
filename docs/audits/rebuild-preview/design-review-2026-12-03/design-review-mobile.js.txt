@@ -1,0 +1,24 @@
+async page => {
+ const output='/tmp/portfolio-design-review-2026-12-03';
+ await page.setViewportSize({width:375,height:812});
+ await page.goto('http://127.0.0.1:34174');
+ const initial=await page.evaluate(()=>({finish:getComputedStyle(document.querySelector('.finish-build')).display,desktopWorker:matchMedia('(min-width: 1024px) and (hover:hover) and (pointer:fine)').matches}));
+ await page.waitForTimeout(5500);
+ const late=await page.locator('#top').evaluate(el=>({state:el.dataset.buildState,finish:getComputedStyle(document.querySelector('.finish-build')).display,overlay:getComputedStyle(el.querySelector('.build-overlay')).display,running:el.getAnimations({subtree:true}).filter(a=>a.playState==='running').map(a=>a.animationName||a.id)}));
+ const sections=[];
+ for(const id of ['top','projects','about','contact']) {
+  await page.evaluate(id=>document.getElementById(id).scrollIntoView({behavior:'instant'}),id);
+  await page.waitForFunction(id=>document.getElementById(id).dataset.buildState==='hydrated',id);
+  await page.screenshot({path:`${output}/375-${id}.png`});
+  sections.push(await page.locator(`#${id}`).evaluate(el=>({id:el.id,height:el.getBoundingClientRect().height,overflow:document.documentElement.scrollWidth>innerWidth,buttons:[...el.querySelectorAll('a,button')].filter(a=>a.getBoundingClientRect().height>0).map(a=>({text:a.textContent.trim(),width:a.getBoundingClientRect().width,height:a.getBoundingClientRect().height})),smallText:[...el.querySelectorAll('p,small,.social-handle,.platform-caption')].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<12).map(e=>({text:e.textContent,font:getComputedStyle(e).fontSize}))})));
+ }
+ await page.screenshot({path:`${output}/375-full.png`,fullPage:true});
+ await page.setViewportSize({width:768,height:1024});
+ await page.goto('http://127.0.0.1:34174');
+ await page.evaluate(()=>window.dispatchEvent(new Event('build:finish')));
+ for(const id of ['top','projects','about','contact']) {
+  await page.evaluate(id=>document.getElementById(id).scrollIntoView({behavior:'instant'}),id);
+  await page.screenshot({path:`${output}/768-${id}.png`});
+ }
+ return {initial,late,sections};
+}

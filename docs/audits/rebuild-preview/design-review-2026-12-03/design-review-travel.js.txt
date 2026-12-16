@@ -1,0 +1,22 @@
+async page => {
+ await page.setViewportSize({width:1440,height:900});
+ const travel=[];
+ for(const id of ['top','projects','about','contact']) {
+  await page.goto('about:blank');
+  await page.goto(`http://127.0.0.1:34174/#${id}`);
+  await page.waitForFunction(id=>document.getElementById(id).dataset.buildRecipe==='components',id);
+  travel.push(await page.evaluate(id=>{
+   const root=document.getElementById(id),segments=[];
+   for(const a of document.getAnimations().filter(a=>a.effect.target?.classList.contains('build-cursor')&&root.contains(a.effect.target))) {
+    const f=a.effect.getKeyframes(),duration=a.effect.getTiming().duration;
+    for(let i=1;i<f.length;i++) {
+     if(Number(f[i-1].opacity)<.5||Number(f[i].opacity)<.5)continue;
+     const before=new DOMMatrix(f[i-1].transform),after=new DOMMatrix(f[i].transform),distance=Math.hypot(after.m41-before.m41,after.m42-before.m42),ms=(f[i].offset-f[i-1].offset)*duration;
+     if(distance>300&&ms>0&&ms<150)segments.push({worker:a.effect.target.dataset.worker,distance:Math.round(distance),ms:Math.round(ms)});
+    }
+   }
+   return {id,fastLongMoves:segments.sort((a,b)=>b.distance-a.distance).slice(0,5)};
+  },id));
+ }
+ return travel;
+}

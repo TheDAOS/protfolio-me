@@ -1,0 +1,45 @@
+
+1440x900  lines x 80 and 1360, nav 80px, one screen 900px
+  hero 900 tall; h1 330px/0.86, 1 lines, 814x284 at 80,183; lead -; buttons 2 x 48; visual -
+  section #top section.section.build-section "01Personal portfolioHEY  y     0  h   900  content 732
+  section #projects section.section.build-section "02Projects / indexS y   900  h   900  content 44
+  section #about section.section.build-section "03About meHey, I'm San y  1800  h   900  content 16
+  section #contact section.section.build-section "04ContactWanna Chat? y  2700  h   900  content 44
+  sparse           #projects section.section.build-section "02Projects / indexSelected wo: its content fills 5% of its screen; merge it or give it its visual (0.55 is the aim)
+  sparse           #about section.section.build-section "03About meHey, I'm Sanju.I'm a f: its content fills 2% of its screen; merge it or give it its visual (0.55 is the aim)
+  sparse           #contact section.section.build-section "04ContactWanna Chat?I'm always: its content fills 5% of its screen; merge it or give it its visual (0.55 is the aim)
+
+1024x768  lines x 56.9 and 967.1, nav 80px, one screen 768px
+  hero 768 tall; h1 245.76px/0.86, 1 lines, 606x211 at 57,162; lead -; buttons 2 x 48; visual -
+  section #top section.section.build-section "01Personal portfolioHEY  y     0  h   768  content 629
+  section #projects section.section.build-section "02Projects / indexS y   768  h   776  content 44
+  section #about section.section.build-section "03About meHey, I'm San y  1544  h   768  content 16
+  section #contact section.section.build-section "04ContactWanna Chat? y  2312  h   768  content 44
+  sparse           #projects section.section.build-section "02Projects / indexSelected wo: its content fills 6% of its screen; merge it or give it its visual (0.55 is the aim)
+  sparse           #about section.section.build-section "03About meHey, I'm Sanju.I'm a f: its content fills 2% of its screen; merge it or give it its visual (0.55 is the aim)
+  sparse           #contact section.section.build-section "04ContactWanna Chat?I'm always: its content fills 6% of its screen; merge it or give it its visual (0.55 is the aim)
+
+768x1024  lines x 48 and 720, nav 80px, one screen 1024px
+  hero 1024 tall; h1 184.32px/0.86, 1 lines, 455x159 at 48,288; lead -; buttons 2 x 48; visual -
+  section #top section.section.build-section "01Personal portfolioHEY  y     0  h  1024  content 856
+  section #projects section.section.build-section "02Projects / indexS y  1024  h  1251  content 44
+  section #about section.section.build-section "03About meHey, I'm San y  2275  h  1024  content 16
+  section #contact section.section.build-section "04ContactWanna Chat? y  3299  h  1024  content 44
+  edge-left        #top p "Building fast, responsive web ap": starts at x 400; the lines are 48 and the column starts
+  edge-left        #top div.btn-row "View projects Request résumé": starts at x 400; the lines are 48 and the column starts
+  sparse           #projects section.section.build-section "02Projects / indexSelected wo: its content fills 3% of its screen; merge it or give it its visual (0.55 is the aim)
+  sparse           #about section.section.build-section "03About meHey, I'm Sanju.I'm a f: its content fills 2% of its screen; merge it or give it its visual (0.55 is the aim)
+  sparse           #contact section.section.build-section "04ContactWanna Chat?I'm always: its content fills 4% of its screen; merge it or give it its visual (0.55 is the aim)
+
+375x812  lines x 20 and 355, nav 72px, one screen 812px
+  hero 812 tall; h1 101.25px/0.86, 1 lines, 250x87 at 20,187; lead -; buttons 2 x 48; visual -
+  section #top section.section.build-section "01Personal portfolioHEY  y     0  h   812  content 713
+  section #projects section.section.build-section "02Projects / indexS y   812  h   894  content 38
+  section #about section.section.build-section "03About meHey, I'm San y  1706  h   895  content 16
+  section #contact section.section.build-section "04ContactWanna Chat? y  2601  h   879  content 38
+  screen-height    #projects section.section.build-section "02Projects / indexSelected wo: 894px, 1.10 screens; a section is exactly one or two (--h), or on a phone at least one that its content fills
+  sparse           #projects section.section.build-section "02Projects / indexSelected wo: its content fills 4% of its screen; merge it or give it its visual (0.55 is the aim)
+  screen-height    #about section.section.build-section "03About meHey, I'm Sanju.I'm a f: 895px, 1.10 screens; a section is exactly one or two (--h), or on a phone at least one that its content fills
+  sparse           #about section.section.build-section "03About meHey, I'm Sanju.I'm a f: its content fills 2% of its screen; merge it or give it its visual (0.55 is the aim)
+  screen-height    #contact section.section.build-section "04ContactWanna Chat?I'm always: 879px, 1.08 screens; a section is exactly one or two (--h), or on a phone at least one that its content fills
+  sparse           #contact section.section.build-section "04ContactWanna Chat?I'm always: its content fills 4% of its screen; merge it or give it its visual (0.55 is the aim)

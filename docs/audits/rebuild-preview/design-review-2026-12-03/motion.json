@@ -1,0 +1,69 @@
+{
+  "result": [
+    {
+      "id": "top",
+      "time": 800,
+      "visibleWorkers": 6,
+      "labelOverlap": [],
+      "overlay": "none",
+      "shownCopy": "Building fast, "
+    },
+    {
+      "id": "top",
+      "time": 1800,
+      "visibleWorkers": 3,
+      "labelOverlap": [],
+      "overlay": "none",
+      "shownCopy": "Building fast, responsive web applications and high-performance mobile "
+    },
+    {
+      "id": "projects",
+      "time": 800,
+      "visibleWorkers": 4,
+      "labelOverlap": [],
+      "overlay": "block",
+      "shownCopy": ""
+    },
+    {
+      "id": "projects",
+      "time": 1800,
+      "visibleWorkers": 5,
+      "labelOverlap": [],
+      "overlay": "block",
+      "shownCopy": "A Git-backed Markdown workspace with live "
+    },
+    {
+      "id": "about",
+      "time": 800,
+      "visibleWorkers": 4,
+      "labelOverlap": [],
+      "overlay": "block",
+      "shownCopy": "I enjoy "
+    },
+    {
+      "id": "about",
+      "time": 1800,
+      "visibleWorkers": 2,
+      "labelOverlap": [],
+      "overlay": "block",
+      "shownCopy": "I enjoy tinkering with computers, exploring new ideas, "
+    },
+    {
+      "id": "contact",
+      "time": 800,
+      "visibleWorkers": 3,
+      "labelOverlap": [],
+      "overlay": "block",
+      "shownCopy": "I'm always "
+    },
+    {
+      "id": "contact",
+      "time": 1800,
+      "visibleWorkers": 3,
+      "labelOverlap": [],
+      "overlay": "block",
+      "shownCopy": "I'm always open to talking about cool projects, "
+    }
+  ],
+  "reduced": true
+}

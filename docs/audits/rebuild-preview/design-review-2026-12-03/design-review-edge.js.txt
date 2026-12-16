@@ -1,0 +1,17 @@
+async page => {
+ const result=[];
+ for(const size of [{width:844,height:390},{width:320,height:568}]) {
+  await page.setViewportSize(size);
+  await page.goto('http://127.0.0.1:34174');
+  await page.evaluate(()=>document.getElementById('projects').scrollIntoView({behavior:'instant'}));
+  await page.waitForTimeout(2100);
+  const state=await page.locator('#projects').evaluate(el=>({state:el.dataset.buildState,height:el.getBoundingClientRect().height,maxRatioBeforeRootMargin:innerHeight/el.getBoundingClientRect().height,opacity:getComputedStyle(el.querySelector('.work-panels')).opacity,finish:getComputedStyle(document.querySelector('.finish-build')).display,overflow:document.documentElement.scrollWidth>innerWidth}));
+  await page.screenshot({path:`/tmp/portfolio-design-review-2026-12-03/${size.width}-edge.png`});
+  if(size.width===844) {
+   await page.waitForTimeout(7000);
+   state.after9Seconds=await page.locator('#projects').getAttribute('data-build-state');
+  }
+  result.push({size,...state});
+ }
+ return result;
+}

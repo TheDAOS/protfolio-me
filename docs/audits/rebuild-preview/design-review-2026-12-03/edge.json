@@ -1,0 +1,27 @@
+[
+  {
+    "size": {
+      "width": 844,
+      "height": 390
+    },
+    "state": "blueprint",
+    "height": 1341.65625,
+    "maxRatioBeforeRootMargin": 0.29068548668856126,
+    "opacity": "0",
+    "finish": "none",
+    "overflow": false,
+    "after9Seconds": "blueprint"
+  },
+  {
+    "size": {
+      "width": 320,
+      "height": 568
+    },
+    "state": "assembling",
+    "height": 885.15625,
+    "maxRatioBeforeRootMargin": 0.641694616063548,
+    "opacity": "1",
+    "finish": "none",
+    "overflow": false
+  }
+]

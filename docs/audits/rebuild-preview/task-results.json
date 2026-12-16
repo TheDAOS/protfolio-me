@@ -1,0 +1,15 @@
+{
+  "alignment": {
+    "revealError": 0.0005341250000583386,
+    "frameError": 0.00033804298951848526,
+    "hiddenActions": true
+  },
+  "cadence": {
+    "frames": 481,
+    "medianMs": 16.699999999999818,
+    "p95Ms": 16.700000000000728,
+    "over25ms": 0,
+    "maxMs": 16.800000000000182
+  },
+  "checks": "desktop concurrency, completion cleanup, live reduced motion, resize, tablet exclusion, fast scroll and rapid tab cleanup passed"
+}

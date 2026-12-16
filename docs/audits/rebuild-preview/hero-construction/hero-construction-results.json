@@ -1,0 +1,68 @@
+{
+  "edits": [
+    {
+      "part": "name",
+      "fraction": 0.3,
+      "error": 0.0001265979199225977,
+      "scale": 0.84,
+      "owners": 1
+    },
+    {
+      "part": "name",
+      "fraction": 0.6,
+      "error": 0.00004296042619164114,
+      "scale": 0.975925,
+      "owners": 1
+    },
+    {
+      "part": "name",
+      "fraction": 0.78,
+      "error": 0.0005162112053646834,
+      "scale": 0.998094,
+      "owners": 1
+    },
+    {
+      "part": "name",
+      "fraction": 0.95,
+      "error": 0.00037500000001955414,
+      "scale": 1,
+      "owners": 1
+    },
+    {
+      "part": "primary",
+      "fraction": 0.3,
+      "error": 0.0005082857714655246,
+      "scale": 0.84,
+      "owners": 1
+    },
+    {
+      "part": "primary",
+      "fraction": 0.6,
+      "error": 0.00035478127199979186,
+      "scale": 0.975925,
+      "owners": 1
+    },
+    {
+      "part": "primary",
+      "fraction": 0.78,
+      "error": 0.00013953656608376276,
+      "scale": 0.998094,
+      "owners": 1
+    },
+    {
+      "part": "primary",
+      "fraction": 0.95,
+      "error": 0.0005153882031969135,
+      "scale": 1,
+      "owners": 1
+    }
+  ],
+  "firstStructure": 2880,
+  "finished": {
+    "structure": true,
+    "workers": 0,
+    "animations": 0,
+    "icons": 32,
+    "brands": true
+  }
+}

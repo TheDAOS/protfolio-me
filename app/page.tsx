@@ -1,409 +1,679 @@
 "use client";
 
 import Image from "next/image";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
+import { flushSync } from "react-dom";
 import { useLottie } from "lottie-react";
-import * as cat from "@/lottie/cat.json";
-import { motion } from "framer-motion";
-import { useEffect, useRef } from "react";
+import cat from "@/lottie/cat.json";
+import { portfolio as data } from "./portfolio-data.mjs";
+import { BuildSection, BuildWorkspace } from "./lib/agentic-build/components";
+import { ProjectPreview } from "./project-preview";
+import { CopyEmail } from "./copy-email";
+import { Icon } from "./ui-icon";
+import { splitBuildCopy } from "./lib/agentic-build/construction-tasks.mjs";
+import { buildAnimationConfig as config } from "./lib/agentic-build/config.mjs";
 import { setupDesktopStripFallback } from "./tech-strip-fallback.mjs";
 
-const Nav = () => (
-  <nav className="fixed top-4 md:top-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-4xl">
-    <div className="bg-white neo-border neo-shadow px-4 md:px-6 py-2 md:py-3 flex justify-between items-center">
-      <a href="#top" className="font-extrabold text-lg md:text-xl tracking-tighter italic">
-        Sanju
-      </a>
-      <div className="flex gap-4 md:gap-6 font-bold text-xs md:text-sm">
-        <a
-          href="#projects"
-          className="hover:underline decoration-neo-pink decoration-2 md:decoration-4"
-        >
-          PROJECTS
-        </a>
-        <a
-          href="#about"
-          className="hover:underline decoration-neo-cyan decoration-2 md:decoration-4"
-        >
-          ABOUT
-        </a>
-        <a
-          href="#contact"
-          className="hover:underline decoration-neo-green decoration-2 md:decoration-4 uppercase"
-        >
-          Hi!
-        </a>
-      </div>
-    </div>
-  </nav>
-);
-
-const SectionTitle = ({
-  children,
-  color = "bg-neo-yellow",
-}: {
-  children: React.ReactNode;
-  color?: string;
-}) => (
-  <div className="mb-8 md:mb-12 inline-block">
-    <h2
-      className={`text-3xl md:text-6xl font-black uppercase px-3 py-1 md:px-4 md:py-2 neo-border neo-shadow-lg ${color}`}
-    >
-      {children}
-    </h2>
-  </div>
-);
-
-const ProjectCard = ({
-  title,
-  desc,
-  tags,
-  color,
-  status,
-  href,
-  preview,
-  previewAlt,
-  fitPreview = false,
-}: {
-  title: string;
-  desc: string;
-  tags: string[];
-  color: string;
-  status: "In progress" | "Prototype";
-  href?: string;
-  preview: string;
-  previewAlt: string;
-  fitPreview?: boolean;
-}) => (
-  <motion.article
-    whileHover={{ scale: 1.02, rotate: 1 }}
-    whileTap={{ scale: 0.98 }}
-    className={`relative ${href ? "cursor-pointer" : ""} p-5 md:p-6 neo-border neo-shadow-lg ${color} flex flex-col gap-3 md:gap-4`}
-  >
-    {fitPreview ? (
-      <div className="border-4 border-transparent">
-        <div className="relative aspect-[8/5]">
-          <div className="absolute -left-1 top-1/2 w-[calc(100%+8px)] -translate-y-1/2 neo-border">
-            <Image
-              src={preview}
-              alt={previewAlt}
-              width={1280}
-              height={720}
-              sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 384px"
-              className="h-auto w-full"
-            />
-          </div>
-        </div>
-      </div>
-    ) : (
-      <div className="bg-white neo-border">
-        <Image
-          src={preview}
-          alt={previewAlt}
-          width={1440}
-          height={900}
-          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 384px"
-          className="aspect-[8/5] w-full object-contain"
-        />
-      </div>
-    )}
-    <span className="self-start bg-white neo-border px-2 py-1 text-xs font-bold uppercase">
-      {status}
-    </span>
-    <h3 className="text-xl md:text-2xl font-black uppercase">{title}</h3>
-    <p className="font-medium leading-tight text-sm md:text-base">{desc}</p>
-    <div className="mt-auto flex flex-wrap gap-2">
-      {tags.map((tag, index) => (
-        <span
-          key={index}
-          className="text-[10px] md:text-xs font-bold px-2 py-1 bg-white neo-border uppercase"
-        >
-          {tag}
+const external = { target: "_blank", rel: "noopener noreferrer" };
+const technologyIcons: Record<string, string> = {
+  "Next.js": "nextjs",
+  Swift: "swift",
+  TypeScript: "typescript",
+  Flutter: "flutter",
+  "Node.js": "nodejs",
+  Kotlin: "kotlin",
+  "React Native": "react",
+};
+const slugs = data.projects.map((project) => project.title.toLowerCase());
+function CopyParts({ text }: { text: string }) {
+  return (
+    <>
+      {splitBuildCopy(text).map((part, index) => (
+        <span key={index} data-component-part="copy">
+          {part}
         </span>
       ))}
-    </div>
-    {href ? (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`View ${title} on GitHub (opens in a new tab)`}
-        className="self-start font-bold underline underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4"
-      >
-        View on GitHub
-      </a>
-    ) : (
-      <p className="text-xs font-medium">Private repository</p>
-    )}
-  </motion.article>
-);
-
-const Home = () => {
-  const techStripRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!techStripRef.current) return;
-    return setupDesktopStripFallback(window, techStripRef.current);
-  }, []);
-
-  const lottieOptions = {
-    animationData: (cat as { default?: unknown }).default ?? cat,
-    loop: true,
-    style: { width: "100%", height: "100%", maxWidth: 300, maxHeight: 300 },
-  };
-
-  const { View: CatView } = useLottie(lottieOptions);
-
-  const welcomeText = "FRONTEND DEVELOPER";
-
+    </>
+  );
+}
+function Mark() {
   return (
-    <main
-      id="top"
-      className="min-h-screen pt-24 md:pt-32 pb-12 md:pb-20 px-4 md:px-8"
+    <span className="site-mark" aria-hidden="true">
+      <i />
+      <i />
+      <i />
+      <i />
+    </span>
+  );
+}
+function SectionIndex({ number, label }: { number: string; label: string }) {
+  return (
+    <p className="section-index">
+      <span>{number}</span>
+      <span>{label}</span>
+    </p>
+  );
+}
+function Technologies() {
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (strip.current) return setupDesktopStripFallback(window, strip.current);
+  }, []);
+  return (
+    <div
+      className="toolkit build-content"
+      data-build-role="layout"
+      data-build-label="toolkit"
+      id="toolkit"
     >
-      <Nav />
-
-      {/* Hero Section */}
-      <section className="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-8 md:gap-12 mb-20 md:mb-32">
-        <div className="flex-1 space-y-4 md:space-y-6 text-center md:text-left">
-          <motion.div
-            initial={{ rotate: -2 }}
-            animate={{ rotate: 2 }}
-            transition={{ repeat: Infinity, repeatType: "mirror", duration: 2 }}
-            className="inline-block bg-neo-pink neo-border neo-shadow px-3 py-1 font-black text-sm md:text-xl uppercase"
-          >
-            HEY THERE! I&apos;M Sanju
-          </motion.div>
-
-          <h1 className="text-5xl md:text-8xl font-black leading-[0.9] tracking-tighter uppercase">
-            {welcomeText.split(" ").map((word, wordIndex) => (
-              <span
-                key={wordIndex}
-                className="inline-block whitespace-nowrap mr-[0.25em] last:mr-0"
-              >
-                {word.split("").map((char, charIndex) => {
-                  const absoluteIndex =
-                    welcomeText.split(" ").slice(0, wordIndex).join(" ")
-                      .length +
-                    (wordIndex > 0 ? 1 : 0) +
-                    charIndex;
-                  return (
-                    <motion.span
-                      key={charIndex}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        delay: absoluteIndex * 0.03,
-                        type: "spring",
-                        stiffness: 300,
-                      }}
-                      className="inline-block"
-                    >
-                      {char}
-                    </motion.span>
-                  );
-                })}
-              </span>
-            ))}
-          </h1>
-
-          <p className="text-lg md:text-xl font-bold max-w-md mx-auto md:mx-0 leading-tight">
-            Building fast, responsive web applications and high-performance
-            mobile experiences for iOS and Android.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
-            <button className="bg-neo-cyan px-6 md:px-8 py-3 neo-border neo-shadow font-black uppercase text-lg md:text-xl hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all">
-              MY WORK
-            </button>
-            <button className="bg-white px-6 md:px-8 py-3 neo-border neo-shadow font-black uppercase text-lg md:text-xl hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all">
-              RESUME
-            </button>
-          </div>
-        </div>
-
-        <div className="flex-1 flex justify-center items-center relative w-full max-w-[300px] md:max-w-none mx-auto">
-          <div className="absolute inset-0 bg-neo-yellow neo-border neo-shadow -rotate-6 scale-90 -z-10" />
-          <div className="bg-white neo-border neo-shadow rotate-3 p-4 w-full aspect-square flex items-center justify-center">
-            {CatView}
-          </div>
-        </div>
-      </section>
-
-      <div className="bg-black py-3 md:py-4 border-y-4 border-black overflow-hidden whitespace-nowrap mb-20 md:mb-32 -mx-4 md:-mx-8">
-        <div
-          ref={techStripRef}
-          role="img"
-          aria-label="Technologies: Next.js, Swift, TypeScript, Flutter, Node.js, Kotlin, React Native"
-          className="tech-strip inline-flex gap-8 md:gap-12 text-white font-black text-2xl md:text-4xl uppercase items-center"
-        >
-          {[...Array(4)].map((_, i) => (
-            <span key={i} aria-hidden="true" className="flex gap-8 md:gap-12 items-center">
-              <span>Next.js</span>
-              <span className="text-neo-yellow">★</span>
-              <span>Swift</span>
-              <span className="text-neo-pink">★</span>
-              <span>TypeScript</span>
-              <span className="text-neo-green">★</span>
-              <span>Flutter</span>
-              <span className="text-neo-yellow">★</span>
-              <span>Node.js</span>
-              <span className="text-neo-pink">★</span>
-              <span>Kotlin</span>
-              <span className="text-neo-cyan">★</span>
-              <span>React Native</span>
-              <span className="text-neo-cyan">★</span>
+      <span className="toolkit-label" data-component-part="toolkit-label">
+        Working with
+      </span>
+      <div
+        className="tech-window"
+        role="img"
+        aria-label={`Technologies: ${data.technologies.join(", ")}`}
+      >
+        <div ref={strip} className="tech-strip" aria-hidden="true">
+          {[0, 1, 2, 3].map((index) => (
+            <span className="tech-repeat" key={index}>
+              {data.technologies.map((tech, techIndex) => (
+                <span
+                  key={tech}
+                  data-component-part={`technology-${techIndex}`}
+                >
+                  <Image
+                    className={`technology-icon technology-icon-${technologyIcons[tech]}`}
+                    src={`/icons/${technologyIcons[tech]}.svg`}
+                    width={20}
+                    height={20}
+                    alt=""
+                  />
+                  {tech}
+                  <i aria-hidden="true">
+                    <Icon name="plus" />
+                  </i>
+                </span>
+              ))}
             </span>
           ))}
         </div>
       </div>
-
-      {/* Projects Section */}
-      <section
-        id="projects"
-        className="max-w-6xl mx-auto mb-20 md:mb-32 scroll-mt-24 md:scroll-mt-32"
-      >
-        <SectionTitle>Selected Works</SectionTitle>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-          <ProjectCard
-            title="Aetherius"
-            preview="/projects/aetherius.png"
-            previewAlt="Aetherius split Markdown editor and preview displaying sample Field Notes."
-            status="In progress"
-            desc="A Git-backed Markdown workspace with live preview, backlinks, graph navigation, and offline edits with conflict resolution."
-            tags={["React", "TypeScript", "PWA"]}
-            color="bg-neo-yellow"
-            href="https://github.com/TheDAOS/Aetherius"
-          />
-          <ProjectCard
-            title="Mara"
-            preview="/projects/mara-pipeline.svg"
-            previewAlt="Mara pipeline: German PDF, text extraction, terminology handling, local translation, validation checks, and PDF generation."
-            status="Prototype"
-            desc="A German-to-English document translation pipeline combining PDF extraction, terminology handling, local translation models, and PDF generation."
-            tags={["Python", "CTranslate2", "Typst"]}
-            color="bg-neo-cyan"
-          />
-          <ProjectCard
-            title="UP77"
-            fitPreview
-            preview="/projects/up77.png"
-            previewAlt="UP77 in-progress local build showing the player in a pixel-art forest level."
-            status="In progress"
-            desc="A pixel-art platformer prototype exploring player animation, collision physics, variable-height jumping, and scrolling environments."
-            tags={["Lua", "LÖVE2D", "bump.lua"]}
-            color="bg-neo-pink"
-          />
-        </div>
-      </section>
-
-      {/* About */}
-      <section
-        id="about"
-        className="max-w-6xl mx-auto mb-20 md:mb-32 scroll-mt-24 md:scroll-mt-32"
-      >
-        <SectionTitle color="bg-neo-cyan">About Me</SectionTitle>
-        <div className="bg-white neo-border neo-shadow-lg p-6 md:p-10">
-          <p className="text-xl md:text-3xl font-black leading-tight max-w-3xl">
-            Hey, I&apos;m Sanju.
-          </p>
-          <p className="mt-5 text-base md:text-lg font-medium leading-relaxed max-w-3xl">
-            I&apos;m a frontend developer at{" "}
-            <a
-              href="https://coinswitch.co/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-bold underline decoration-neo-cyan decoration-2 underline-offset-4 hover:decoration-neo-pink focus-visible:outline-2 focus-visible:outline-offset-4"
-            >
-              CoinSwitch
-            </a>
-            . I enjoy tinkering with computers, exploring new ideas, and building
-            things along the way.
-          </p>
-        </div>
-      </section>
-
-      {/* Contact */}
-      <section
-        aria-label="Contact"
-        className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 mb-16 md:mb-20"
-      >
-        <div
-          id="contact"
-          className="bg-neo-green neo-border neo-shadow p-6 md:p-8 flex flex-col justify-center text-center md:text-left scroll-mt-24"
-        >
-          <h3 className="text-3xl md:text-4xl font-black uppercase mb-4">
-            Wanna Chat?
-          </h3>
-          <p className="text-base md:text-lg font-bold mb-6">
-            I&apos;m always open to talking about cool projects, weird tech, or
-            the best place to find pizza.
-          </p>
-          <a
-            href="mailto:sanjusanthosh46@gmail.com"
-            className="bg-white neo-border neo-shadow px-6 py-2 font-black uppercase text-center hover:bg-black hover:text-white transition-colors inline-block w-fit mx-auto md:mx-0"
-          >
-            Send an Email
-          </a>
-        </div>
-
-        <div className="neo-border neo-shadow p-6 md:p-8 bg-white flex flex-col gap-3 md:gap-4 justify-center">
-          <a
-            href="https://github.com/TheDAOS"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex justify-between items-center border-b-2 md:border-b-4 border-black pb-2 hover:text-neo-pink hover:translate-x-1 transition-all"
-          >
-            <span className="font-black text-xl md:text-2xl uppercase underline decoration-neo-pink">
-              GitHub
-            </span>
-            <span className="font-mono text-xs md:text-sm">@TheDAOS</span>
-          </a>
-          <a
-            href="https://mastodon.social/@thedaos"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex justify-between items-center border-b-2 md:border-b-4 border-black pb-2 hover:text-neo-cyan hover:translate-x-1 transition-all"
-          >
-            <span className="font-black text-xl md:text-2xl uppercase underline decoration-neo-cyan">
-              Mastodon
-            </span>
-            <span className="font-mono text-xs md:text-sm">
-              @thedaos@mastodon.social
-            </span>
-          </a>
-          <a
-            href="https://www.linkedin.com/in/sanju-santhosh-38b9431b2"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex justify-between items-center border-b-2 md:border-b-4 border-black pb-2 hover:text-neo-yellow hover:translate-x-1 transition-all"
-          >
-            <span className="font-black text-xl md:text-2xl uppercase underline decoration-neo-yellow">
-              LinkedIn
-            </span>
-            <span className="font-mono text-xs md:text-sm">
-              sanju-santhosh-38b9431b2
-            </span>
-          </a>
-          <a
-            href="mailto:sanjusanthosh46@gmail.com"
-            className="flex justify-between items-center border-b-2 md:border-b-4 border-black pb-2 hover:text-neo-green hover:translate-x-1 transition-all"
-          >
-            <span className="font-black text-xl md:text-2xl uppercase underline decoration-neo-green">
-              Email
-            </span>
-            <span className="font-mono text-xs md:text-sm">
-              sanjusanthosh46@gmail.com
-            </span>
-          </a>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="text-center font-bold uppercase text-[10px] md:text-sm">
-        <p>© {new Date().getFullYear()} — Built with chaos and coffee.</p>
-      </footer>
-    </main>
+    </div>
   );
-};
+}
 
-export default Home;
+function ProjectStage() {
+  const [active, setActive] = useState(0);
+  const desired = useRef(0);
+  const request = useRef({ id: 0 });
+  const stage = useRef<HTMLDivElement>(null);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const transition = useRef<ViewTransition | null>(null);
+  useEffect(() => {
+    const sequence = request.current;
+    const readUrl = () => {
+      sequence.id++;
+      transition.current?.skipTransition();
+      const index = slugs.indexOf(
+        new URL(location.href).searchParams.get("project") ?? slugs[0],
+      );
+      desired.current = Math.max(0, index);
+      setActive(desired.current);
+    };
+    readUrl();
+    addEventListener("popstate", readUrl);
+    return () => {
+      sequence.id++;
+      transition.current?.skipTransition();
+      removeEventListener("popstate", readUrl);
+    };
+  }, []);
+  const choose = (index: number) => {
+    if (index === desired.current) return;
+    desired.current = index;
+    const id = ++request.current.id;
+    transition.current?.skipTransition();
+    const commit = () => {
+      if (id !== request.current.id) return;
+      flushSync(() => setActive(index));
+      const url = new URL(location.href);
+      if (index === 0) url.searchParams.delete("project");
+      else url.searchParams.set("project", slugs[index]);
+      history.replaceState(null, "", url);
+    };
+    const flash = () => {
+      if (
+        id !== request.current.id ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches
+      )
+        return;
+      stage.current?.querySelector(".interaction-frame")?.animate(
+        [
+          { opacity: 0, transform: "scale(.995)" },
+          { opacity: 1, offset: 0.25 },
+          { opacity: 0, transform: "scale(1)" },
+        ],
+        { duration: config.reframeMs, easing: "ease-out" },
+      );
+      stage.current
+        ?.querySelector(".work-panel.is-active .project-image")
+        ?.animate([{ transform: "scale(.985)" }, { transform: "scale(1)" }], {
+          duration: config.interactionFrameMs + config.detailMs,
+          easing: "cubic-bezier(.2,.8,.2,1)",
+        });
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      commit();
+      return;
+    }
+    if (document.startViewTransition) {
+      transition.current = document.startViewTransition(commit);
+      void transition.current.ready.then(flash, () => {});
+    } else {
+      commit();
+      flash();
+    }
+  };
+  const onKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let next = index;
+    if (event.key === "ArrowRight") next = (index + 1) % data.projects.length;
+    else if (event.key === "ArrowLeft")
+      next = (index + data.projects.length - 1) % data.projects.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = data.projects.length - 1;
+    else return;
+    event.preventDefault();
+    tabs.current[next]?.focus();
+    choose(next);
+  };
+  return (
+    <>
+      <div
+        className="work-heading build-content"
+        data-build-role="layout"
+        data-build-label="heading"
+      >
+        <h2>
+          Selected work<span className="heading-dot">.</span>
+        </h2>
+        <span className="work-count">03 projects</span>
+      </div>
+      <div
+        className="project-tabs build-content"
+        data-build-role="controls"
+        role="tablist"
+        aria-label="Selected projects"
+      >
+        {data.projects.map((project, index) => (
+          <button
+            type="button"
+            role="tab"
+            key={project.title}
+            ref={(el) => {
+              tabs.current[index] = el;
+            }}
+            id={`tab-${slugs[index]}`}
+            aria-controls={`work-${slugs[index]}`}
+            aria-selected={active === index}
+            tabIndex={active === index ? 0 : -1}
+            onKeyDown={(event) => onKey(event, index)}
+            onClick={() => choose(index)}
+          >
+            <span className="tab-number" aria-hidden="true">
+              0{index + 1}
+            </span>
+            <span className="tab-title">{project.title}</span>
+            <span className="tab-status">{project.status}</span>
+            <span className="tab-cross" aria-hidden="true">
+              <Icon name="plus" />
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="work-panels build-content" ref={stage}>
+        <div className="interaction-frame" aria-hidden="true" />
+        {data.projects.map((project, index) => (
+          <article
+            key={project.title}
+            role="tabpanel"
+            id={`work-${slugs[index]}`}
+            aria-labelledby={`tab-${slugs[index]}`}
+            className={`work-panel ${active === index ? "is-active" : ""}`}
+          >
+            <ProjectPreview project={project} active={active === index} />
+            <div
+              className="project-copy"
+              data-build-role="type"
+              data-build-label="project copy"
+            >
+              <div className="project-meta" data-component-part="meta">
+                <span>0{index + 1} / 03</span>
+                <span>{project.status}</span>
+              </div>
+              <h3 data-component-part="title">{project.title}</h3>
+              <p className="project-description">
+                {splitBuildCopy(project.desc).map((part, index) => (
+                  <span key={index} data-component-part="copy">
+                    {part}
+                  </span>
+                ))}
+              </p>
+              <ul
+                className="project-tags"
+                aria-label={`${project.title} technologies`}
+              >
+                {project.tags.map((tag) => (
+                  <li key={tag} data-component-part="chip">
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+              {project.href ? (
+                <a
+                  className="project-source link"
+                  href={project.href}
+                  {...external}
+                  aria-label={`View ${project.title} on GitHub (opens in a new tab)`}
+                >
+                  <span data-component-part="action-label">View on GitHub</span>
+                </a>
+              ) : (
+                <p className="private-label">
+                  <Icon name="lock-keyhole" />{" "}
+                  <span data-component-part="action-label">
+                    Private repository
+                  </span>
+                </p>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+      <p className="project-live sr-only" role="status" aria-live="polite">
+        Showing {data.projects[active].title}
+      </p>
+    </>
+  );
+}
+
+function Companion() {
+  const [paused, setPaused] = useState(false);
+  const { View, play, pause, goToAndStop } = useLottie({
+    animationData: cat,
+    loop: true,
+    autoplay: false,
+    style: { width: "100%", height: "100%" },
+  });
+  useEffect(() => {
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      if (motion.matches) goToAndStop(0, true);
+      else if (paused || document.hidden) pause();
+      else play();
+    };
+    sync();
+    motion.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      pause();
+      motion.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [paused, play, pause, goToAndStop]);
+  return (
+    <div className="companion-stage">
+      <div
+        className="companion-canvas"
+        aria-hidden="true"
+        data-component-part="companion-surface"
+      >
+        <div className="companion-figure" data-component-part="companion">
+          {View}
+        </div>
+      </div>
+      <button
+        type="button"
+        className="animation-toggle"
+        data-component-part="pause"
+        aria-pressed={paused}
+        onClick={() => setPaused((value) => !value)}
+      >
+        <span data-component-part="pause-label">
+          {paused ? "Play animation" : "Pause animation"}
+        </span>
+        <Icon name={paused ? "play" : "pause"} />
+      </button>
+    </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <BuildWorkspace>
+      <header className="nav site-header">
+        <div className="wrap header-inner">
+          <a className="skip-link" href="#main-content">
+            Skip to content
+          </a>
+          <a className="wordmark" href="#top" aria-label="Sanju, back to top">
+            <Mark />
+            <span>Sanju</span>
+          </a>
+          <nav aria-label="Main navigation">
+            <a href="#projects">Projects</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+          </nav>
+          {config.hud && (
+            <output
+              className="build-status"
+              data-build-status
+              aria-hidden="true"
+            >
+              assembling 01/04
+            </output>
+          )}
+        </div>
+      </header>
+      <button
+        className="finish-build"
+        type="button"
+        onClick={() => window.dispatchEvent(new Event("build:finish"))}
+      >
+        Finish animation <Icon name="arrow-up-right" />
+      </button>
+      <main id="main-content" tabIndex={-1}>
+        <BuildSection
+          id="top"
+          label="01 // introduction"
+          className="hero"
+          immediate
+        >
+          <div className="hero-topline build-content">
+            <SectionIndex number="01" label="Personal portfolio" />
+            <span>{data.greeting}</span>
+          </div>
+          <div className="name-stage">
+            <h1
+              className="hero-name build-content"
+              data-build-role="type"
+              data-build-label="name"
+              data-component-part="name"
+            >
+              Sanju<span className="name-period">.</span>
+              <span className="sr-only"> — Frontend developer</span>
+            </h1>
+            <div className="hero-structure build-content" aria-hidden="true">
+              <i
+                className="hero-rule hero-rule-top"
+                data-component-part="structure-top"
+              />
+              <i
+                className="hero-rule hero-rule-left"
+                data-component-part="structure-left"
+              />
+              <i
+                className="hero-rule hero-rule-bottom"
+                data-component-part="structure-bottom"
+              />
+              <i
+                className="hero-rule hero-rule-right"
+                data-component-part="structure-right"
+              />
+              <i
+                className="hero-rule hero-rule-axis"
+                data-component-part="structure-axis"
+              />
+              <div
+                className="platform-drawing platform-web"
+                data-component-part="structure-web"
+              >
+                <i
+                  className="platform-bar"
+                  data-component-part="structure-web-bar"
+                />
+                <span
+                  className="platform-symbol"
+                  data-component-part="structure-web-icon"
+                >
+                  <Icon name="code-xml" />
+                </span>
+                <span
+                  className="platform-caption"
+                  data-component-part="structure-web-label"
+                >
+                  Web
+                </span>
+              </div>
+              <div
+                className="platform-drawing platform-phone"
+                data-component-part="structure-phone"
+              >
+                <span
+                  className="platform-symbol"
+                  data-component-part="structure-phone-icon"
+                >
+                  <Icon name="smartphone" />
+                </span>
+                <span
+                  className="platform-caption"
+                  data-component-part="structure-phone-label"
+                >
+                  iOS / Android
+                </span>
+              </div>
+            </div>
+          </div>
+          <div className="hero-bottom build-content">
+            <div className="hero-role">
+              <p data-build-role="layout" data-build-label="role">
+                <span data-component-part="role-first">Frontend</span>
+                <br />
+                <span data-component-part="role-second">developer.</span>
+              </p>
+              <span
+                data-build-role="type"
+                data-build-label="company"
+                data-component-part="company"
+              >
+                Currently at{" "}
+                <a className="link" href={data.companyUrl} {...external}>
+                  {data.company} <Icon name="arrow-up-right" />
+                </a>
+              </span>
+            </div>
+            <div className="hero-intro">
+              <p data-build-role="controls" data-build-label="intro">
+                <CopyParts text={data.intro} />
+              </p>
+              <div
+                className="btn-row"
+                data-build-role="controls"
+                data-build-label="actions"
+              >
+                <a
+                  className="btn btn--primary"
+                  href="#projects"
+                  data-component-part="primary"
+                >
+                  <span data-component-part="primary-label">View projects</span>{" "}
+                  <span aria-hidden="true" data-component-part="primary-icon">
+                    <Icon name="arrow-up-right" />
+                  </span>
+                </a>
+                <a
+                  className="btn btn--secondary"
+                  data-component-part="resume"
+                  href={data.email + "?subject=Resume%20request"}
+                >
+                  <span data-component-part="resume-label">Request résumé</span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <Technologies />
+        </BuildSection>
+        <BuildSection
+          id="projects"
+          label="02 // projects"
+          className="projects-section"
+        >
+          <SectionIndex number="02" label="Projects / index" />
+          <ProjectStage />
+        </BuildSection>
+        <BuildSection id="about" label="03 // about" className="about-section">
+          <div
+            className="about-heading build-content"
+            data-build-role="layout"
+            data-build-label="heading"
+          >
+            <SectionIndex number="03" label="About me" />
+            <h2 data-component-part="heading">
+              {splitBuildCopy(data.aboutGreeting).map((part, index) => (
+                <span key={index} data-component-part="heading-word">
+                  {part}
+                </span>
+              ))}
+            </h2>
+          </div>
+          <div className="about-grid">
+            <div
+              className="about-copy build-content"
+              data-build-role="type"
+              data-build-label="bio"
+            >
+              <p className="about-role" data-component-part="role">
+                {data.aboutBefore}{" "}
+                <a
+                  className="link"
+                  data-component-part="about-company"
+                  href={data.companyUrl}
+                  {...external}
+                >
+                  {data.company} <Icon name="arrow-up-right" />
+                </a>
+                .
+              </p>
+              <p className="about-statement">
+                <CopyParts text={data.aboutAfter.slice(2)} />
+              </p>
+              <span
+                className="about-signature"
+                aria-hidden="true"
+                data-component-part="signature"
+              >
+                Sanju /
+              </span>
+            </div>
+            <div
+              className="about-art build-content"
+              data-build-role="media"
+              data-build-label="companion"
+            >
+              <Companion />
+            </div>
+          </div>
+        </BuildSection>
+        <BuildSection
+          id="contact"
+          label="04 // contact"
+          className="contact-section"
+        >
+          <SectionIndex number="04" label="Contact" />
+          <div
+            className="contact-heading build-content"
+            data-build-role="type"
+            data-build-label="heading"
+          >
+            <h2 data-component-part="heading">{data.contactTitle}</h2>
+            <span
+              className="contact-plus"
+              data-component-part="plus"
+              aria-hidden="true"
+            >
+              <span aria-hidden="true" data-component-part="plus-icon">
+                <Icon name="arrow-up-right" />
+              </span>
+            </span>
+          </div>
+          <div className="contact-body">
+            <div
+              className="contact-copy build-content"
+              data-build-role="layout"
+            >
+              <p>
+                <CopyParts text={data.contactCopy} />
+              </p>
+              <a
+                className="btn btn--primary"
+                href={data.email}
+                data-component-part="email"
+              >
+                <span data-component-part="email-label">Send an Email</span>{" "}
+                <span aria-hidden="true" data-component-part="email-icon">
+                  <Icon name="arrow-up-right" />
+                </span>
+              </a>
+              <CopyEmail address={data.email.replace("mailto:", "")} />
+            </div>
+            <div
+              className="contact-socials build-content"
+              data-build-role="controls"
+            >
+              {data.socials.map((social) => (
+                <a
+                  key={social.label}
+                  data-component-part="social"
+                  href={social.href}
+                  {...(social.label === "Email" ? {} : external)}
+                >
+                  <span className="social-name">
+                    {social.label}
+                    <Icon name="arrow-up-right" />
+                  </span>
+                  <span className="social-handle">
+                    {social.handle.split(/(?=@)/).map((part, index) => (
+                      <Fragment key={index}>
+                        {index > 0 && <wbr />}
+                        {part}
+                      </Fragment>
+                    ))}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+          <footer
+            className="page-footer build-content"
+            data-build-role="layout"
+          >
+            <a
+              className="wordmark"
+              href="#top"
+              data-component-part="footer-mark"
+            >
+              <Mark />
+              <span>Sanju</span>
+            </a>
+            <p data-component-part="footer-copy">
+              © {new Date().getFullYear()} — {data.footer}
+              <small className="icon-credit">
+                Product names and logos are trademarks of their owners.
+              </small>
+            </p>
+            <a href="#top" data-component-part="footer-back">
+              Back to top <Icon name="arrow-up" />
+            </a>
+          </footer>
+        </BuildSection>
+      </main>
+    </BuildWorkspace>
+  );
+}

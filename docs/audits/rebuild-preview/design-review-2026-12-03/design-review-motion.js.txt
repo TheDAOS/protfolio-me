@@ -1,0 +1,29 @@
+async page => {
+ const output='/tmp/portfolio-design-review-2026-12-03';
+ await page.setViewportSize({width:1440,height:900});
+ const result=[];
+ for(const id of ['top','projects','about','contact']) {
+  await page.goto('about:blank');
+  await page.goto(`http://127.0.0.1:34174/#${id}`);
+  await page.waitForFunction(id=>document.getElementById(id).dataset.buildRecipe==='components',id);
+  for(const time of [800,1800]) {
+   const info=await page.evaluate(({id,time})=>{
+    const root=document.getElementById(id);
+    const anims=document.getAnimations().filter(a=>a.id.startsWith('component:')&&root.contains(a.effect.target));
+    anims.forEach(a=>{a.pause();a.currentTime=time;});
+    const labels=[...root.querySelectorAll('.build-cursor')].filter(el=>parseFloat(getComputedStyle(el).opacity)>.3).map(el=>({worker:el.dataset.worker,rect:el.querySelector('.cursor-label').getBoundingClientRect()}));
+    const intersects=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+    const overlap=[];
+    for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++) if(intersects(labels[i].rect,labels[j].rect)>0)overlap.push([labels[i].worker,labels[j].worker]);
+    return {id,time,visibleWorkers:labels.length,labelOverlap:overlap,overlay:getComputedStyle(root.querySelector('.build-overlay')).display,shownCopy:[...root.querySelectorAll('[data-component-part="copy"]')].filter(el=>getComputedStyle(el).opacity==='1'&&getComputedStyle(el).visibility==='visible').map(el=>el.textContent).join('')};
+   },{id,time});
+   result.push(info);
+   await page.screenshot({path:`${output}/motion-${id}-${time}.png`});
+  }
+ }
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('http://127.0.0.1:34174');
+ const reduced=await page.locator('[data-build-section]').evaluateAll(els=>els.every(el=>el.dataset.buildState==='hydrated'));
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ return {result,reduced};
+}

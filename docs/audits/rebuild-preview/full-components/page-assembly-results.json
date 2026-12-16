@@ -1,0 +1,363 @@
+[
+  {
+    "id": "top",
+    "taskCount": 21,
+    "cls": 0,
+    "construction": {
+      "parts": [
+        {
+          "key": "name",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "role-first",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "role-second",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "company",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "copy",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "copy",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "primary",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "primary-label",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "primary-icon",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "resume",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "resume-label",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "toolkit-label",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "technology-0",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "technology-1",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "technology-2",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-3",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-4",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-5",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-6",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-0",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "technology-1",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "technology-2",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-3",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-4",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-5",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-6",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-0",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "technology-1",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "technology-2",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-3",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-4",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-5",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-6",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-0",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "technology-1",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "technology-2",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-3",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-4",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-5",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "technology-6",
+          "opacity": 0,
+          "scale": 0.85
+        }
+      ],
+      "swipe": false
+    }
+  },
+  {
+    "id": "about",
+    "taskCount": 12,
+    "cls": 0,
+    "construction": {
+      "parts": [
+        {
+          "key": "heading",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "role",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "copy",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "copy",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "copy",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "signature",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "companion-surface",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "companion",
+          "opacity": 1,
+          "scale": 0.966662
+        },
+        {
+          "key": "pause",
+          "opacity": 0,
+          "scale": 0.1
+        },
+        {
+          "key": "pause-label",
+          "opacity": 0,
+          "scale": 1
+        }
+      ],
+      "gripError": 0.004243334760753668,
+      "swipe": false
+    }
+  },
+  {
+    "id": "contact",
+    "taskCount": 26,
+    "cls": 0,
+    "construction": {
+      "parts": [
+        {
+          "key": "heading",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "plus",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "plus-icon",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "copy",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "copy",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "copy",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "email",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "email-label",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "email-icon",
+          "opacity": 0.589864,
+          "scale": 0.93848
+        },
+        {
+          "key": "social",
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "key": "social",
+          "opacity": 0,
+          "scale": 1
+        },
+        {
+          "key": "social",
+          "opacity": 0,
+          "scale": 1
+        },
+        {
+          "key": "social",
+          "opacity": 0,
+          "scale": 1
+        },
+        {
+          "key": "footer-mark",
+          "opacity": 0,
+          "scale": 0.85
+        },
+        {
+          "key": "footer-copy",
+          "opacity": 0,
+          "scale": 1
+        },
+        {
+          "key": "footer-back",
+          "opacity": 0,
+          "scale": 0.1
+        }
+      ],
+      "swipe": false
+    }
+  }
+]

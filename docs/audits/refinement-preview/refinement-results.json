@@ -1,0 +1,156 @@
+[
+  {
+    "width": 375,
+    "height": 812,
+    "dimensions": [
+      {
+        "id": "top",
+        "height": 812
+      },
+      {
+        "id": "projects",
+        "height": 896
+      },
+      {
+        "id": "about",
+        "height": 895
+      },
+      {
+        "id": "contact",
+        "height": 1051
+      }
+    ],
+    "entry": true,
+    "viewer": true,
+    "focusReturn": true,
+    "copyEmail": true
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "dimensions": [
+      {
+        "id": "top",
+        "height": 1024
+      },
+      {
+        "id": "projects",
+        "height": 1253
+      },
+      {
+        "id": "about",
+        "height": 1024
+      },
+      {
+        "id": "contact",
+        "height": 1024
+      }
+    ],
+    "entry": true,
+    "viewer": true,
+    "focusReturn": true,
+    "copyEmail": true
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "dimensions": [
+      {
+        "id": "top",
+        "height": 768
+      },
+      {
+        "id": "projects",
+        "height": 1343
+      },
+      {
+        "id": "about",
+        "height": 695
+      },
+      {
+        "id": "contact",
+        "height": 919
+      }
+    ],
+    "entry": true,
+    "viewer": true,
+    "focusReturn": true,
+    "copyEmail": true
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "dimensions": [
+      {
+        "id": "top",
+        "height": 900
+      },
+      {
+        "id": "projects",
+        "height": 900
+      },
+      {
+        "id": "about",
+        "height": 900
+      },
+      {
+        "id": "contact",
+        "height": 900
+      }
+    ],
+    "entry": true,
+    "viewer": true,
+    "focusReturn": true,
+    "copyEmail": true
+  },
+  {
+    "width": 320,
+    "height": 640,
+    "dimensions": [
+      {
+        "id": "top",
+        "height": 838
+      },
+      {
+        "id": "projects",
+        "height": 887
+      },
+      {
+        "id": "about",
+        "height": 961
+      },
+      {
+        "id": "contact",
+        "height": 1107
+      }
+    ],
+    "entry": true,
+    "viewer": true,
+    "focusReturn": true,
+    "copyEmail": true
+  },
+  {
+    "id": "top",
+    "workers": 12,
+    "jumps": [],
+    "overlay": "none"
+  },
+  {
+    "id": "projects",
+    "workers": 16,
+    "jumps": [],
+    "overlay": "none"
+  },
+  {
+    "id": "about",
+    "workers": 8,
+    "jumps": [],
+    "overlay": "none"
+  },
+  {
+    "id": "contact",
+    "workers": 17,
+    "jumps": [],
+    "overlay": "none"
+  }
+]

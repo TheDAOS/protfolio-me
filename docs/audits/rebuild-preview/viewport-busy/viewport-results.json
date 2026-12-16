@@ -1,0 +1,8 @@
+{
+  "workers": 8,
+  "runningMs": 683.4000000000007,
+  "pausedMs": 716.6000000000015,
+  "resumedMs": 833.2810000177027,
+  "sameTimeline": true,
+  "checks": "unvisited/sliver gating, fast scroll continuity, offscreen hold, same-timeline resume, future chapters untouched, finish cleanup"
+}
